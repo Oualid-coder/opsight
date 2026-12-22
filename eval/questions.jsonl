@@ -1,0 +1,60 @@
+{"question": "Customers are getting their login codes on WhatsApp instead of by text message, and nothing seems slow. What is happening?", "runbook": "sms-breaker-open", "section": "Symptoms"}
+{"question": "Which query tells me how many calls were skipped because the SMS circuit was tripped?", "runbook": "sms-breaker-open", "section": "Metrics and queries"}
+{"question": "Is it a good idea to restart the worker so that the SMS breaker resets?", "runbook": "sms-breaker-open", "section": "Actions"}
+{"question": "How can I confirm that text messages are flowing again after the provider came back?", "runbook": "sms-breaker-open", "section": "Verification"}
+{"question": "The SMS provider returns errors about a third of the time but is not completely down. Why doesn't the circuit breaker open?", "runbook": "provider-high-failure-rate", "section": "Probable causes"}
+{"question": "PromQL for the percentage of failed calls per provider", "runbook": "provider-high-failure-rate", "section": "Metrics and queries"}
+{"question": "Should we increase the number of retries when a provider is flaky?", "runbook": "provider-high-failure-rate", "section": "Actions"}
+{"question": "The worker keeps printing that it is retrying with a backoff and codes show up a bit late", "runbook": "provider-high-failure-rate", "section": "Symptoms"}
+{"question": "Nobody receives a code on any channel although the API still answers 200. What does that look like in the logs?", "runbook": "deliveries-failing-all-channels", "section": "Symptoms"}
+{"question": "What could make SMS, WhatsApp and e-mail all fail at the same moment?", "runbook": "deliveries-failing-all-channels", "section": "Probable causes"}
+{"question": "All providers are failing at once: who do I page and what do I check first?", "runbook": "deliveries-failing-all-channels", "section": "Actions"}
+{"question": "How do I know deliveries have resumed after a total outage?", "runbook": "deliveries-failing-all-channels", "section": "Verification"}
+{"question": "Is there a metric for the number of messages waiting in the queue?", "runbook": "queue-backlog-growing", "section": "Metrics and queries"}
+{"question": "Codes are arriving several minutes late but no provider alert is firing", "runbook": "queue-backlog-growing", "section": "Symptoms"}
+{"question": "Messages are piling up. How do I tell whether traffic went up or consumption went down?", "runbook": "queue-backlog-growing", "section": "Actions"}
+{"question": "What usually causes workers to fall behind the API?", "runbook": "queue-backlog-growing", "section": "Probable causes"}
+{"question": "A tenant gets HTTP 429 on send. What are the limits per client and per phone number?", "runbook": "rate-limiter-rejecting", "section": "Probable causes"}
+{"question": "Can I turn off the rate limiter temporarily to stop the 429 errors?", "runbook": "rate-limiter-rejecting", "section": "Actions"}
+{"question": "How do I see which scope, client or phone, is being throttled?", "runbook": "rate-limiter-rejecting", "section": "Metrics and queries"}
+{"question": "A user says they are blocked after asking for a code a few times in a row", "runbook": "rate-limiter-rejecting", "section": "Symptoms"}
+{"question": "What is the PromQL for the 95th percentile of the time between a request and its delivery?", "runbook": "high-delivery-latency", "section": "Metrics and queries"}
+{"question": "Delivery is slow end to end but the provider calls themselves are fast. Where is the time going?", "runbook": "high-delivery-latency", "section": "Probable causes"}
+{"question": "What latency should I see once the slowdown is fixed?", "runbook": "high-delivery-latency", "section": "Verification"}
+{"question": "Send and verify return 500 and the logs mention ProvisionedThroughputExceededException", "runbook": "dynamodb-slow", "section": "Symptoms"}
+{"question": "Do we have any Prometheus metric for the database?", "runbook": "dynamodb-slow", "section": "Metrics and queries"}
+{"question": "Which key could become a hot partition in the table?", "runbook": "dynamodb-slow", "section": "Probable causes"}
+{"question": "The table is throttled after a jump in traffic. What should be done?", "runbook": "dynamodb-slow", "section": "Actions"}
+{"question": "The API accepts requests but nothing is delivered and the worker logs are silent", "runbook": "worker-stuck", "section": "Symptoms"}
+{"question": "The worker container is paused. Can opsight resume it?", "runbook": "worker-stuck", "section": "Actions"}
+{"question": "What happens to deliveries that were in progress when a worker died?", "runbook": "worker-stuck", "section": "Probable causes"}
+{"question": "How do I check that the worker is consuming again?", "runbook": "worker-stuck", "section": "Verification"}
+{"question": "One tenant gets 401 on every call while the others work fine", "runbook": "oidc-token-expired", "section": "Symptoms"}
+{"question": "How long is an access token valid, and what happens if a client caches it for too long?", "runbook": "oidc-token-expired", "section": "Probable causes"}
+{"question": "Can we disable authentication while a client fixes its token refresh?", "runbook": "oidc-token-expired", "section": "Actions"}
+{"question": "How do I confirm that a tenant's 401 problem is solved?", "runbook": "oidc-token-expired", "section": "Verification"}
+{"question": "Every client is rejected right after we restarted the API, even with brand new tokens", "runbook": "identity-provider-down", "section": "Symptoms"}
+{"question": "Why does the API need to reach Keycloak to validate a token?", "runbook": "identity-provider-down", "section": "Probable causes"}
+{"question": "The identity provider rotated its signing key. Do I have to do something?", "runbook": "identity-provider-down", "section": "Actions"}
+{"question": "We see a burst of requests to consecutive numbers on satellite prefixes", "runbook": "sms-pumping-fraud", "section": "Symptoms"}
+{"question": "How is the fraud score computed, and from what score is a request blocked?", "runbook": "sms-pumping-fraud", "section": "Probable causes"}
+{"question": "Which ratio reveals codes that are sent but never verified?", "runbook": "sms-pumping-fraud", "section": "Metrics and queries"}
+{"question": "A tenant is being abused through its sign-up form. What do we ask them to do?", "runbook": "sms-pumping-fraud", "section": "Actions"}
+{"question": "Provider calls take over a second and worker throughput has dropped", "runbook": "provider-timeouts", "section": "Symptoms"}
+{"question": "What is the time limit of one provider call, and does a slow call count as a failure?", "runbook": "provider-timeouts", "section": "Probable causes"}
+{"question": "Would lowering SEND_TIMEOUT help with a sluggish provider?", "runbook": "provider-timeouts", "section": "Actions"}
+{"question": "A user received the same code twice. How is that possible?", "runbook": "otp-not-received-or-duplicated", "section": "Probable causes"}
+{"question": "A customer says a code never arrived. What do I need from them to investigate?", "runbook": "otp-not-received-or-duplicated", "section": "Actions"}
+{"question": "Users say the code they received does not work", "runbook": "otp-verification-failures", "section": "Symptoms"}
+{"question": "What can make a correct code be answered as invalid?", "runbook": "otp-verification-failures", "section": "Probable causes"}
+{"question": "Query to split verification results by outcome", "runbook": "otp-verification-failures", "section": "Metrics and queries"}
+{"question": "Which configuration mistakes prevent the API from starting?", "runbook": "api-unhealthy", "section": "Probable causes"}
+{"question": "How do I verify the API is back and that authentication is on?", "runbook": "api-unhealthy", "section": "Verification"}
+{"question": "Dashboards are empty and no alert fires even though we know there is an incident", "runbook": "monitoring-blind", "section": "Symptoms"}
+{"question": "relay_rate_limited_total returns no data. Is monitoring broken?", "runbook": "monitoring-blind", "section": "Probable causes"}
+{"question": "We have no metrics right now. How do I assess the services?", "runbook": "monitoring-blind", "section": "Actions"}
+{"question": "More and more codes go out by e-mail. Why?", "runbook": "fallback-channel-saturated", "section": "Symptoms"}
+{"question": "In what order are the channels tried, and what happens after the last one?", "runbook": "fallback-channel-saturated", "section": "Probable causes"}
+{"question": "Query for deliveries broken down by channel", "runbook": "fallback-channel-saturated", "section": "Metrics and queries"}
+{"question": "Since the last deployment the worker says it is dropping malformed messages", "runbook": "poison-messages", "section": "Symptoms"}
+{"question": "Is it safe to paste dead-letter queue payloads into a ticket?", "runbook": "poison-messages", "section": "Actions"}
