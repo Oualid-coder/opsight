@@ -13,6 +13,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"opsight/internal/answer"
 	"opsight/internal/app"
 	"opsight/internal/guard"
 	"opsight/internal/mcpserver"
@@ -24,6 +25,7 @@ const usage = `opsight - read-only operations assistant (MCP server)
 usage:
   opsight serve [-transport stdio|http] [-addr 127.0.0.1:8765]   run the MCP server
   opsight search [-k 5] [-mode hybrid|bm25|embeddings] <query>   search the runbooks from the terminal
+  opsight ask <question>                                         answer from the runbooks, with citations
   opsight index                                                  compute and cache the runbook embeddings
   opsight version
 
@@ -35,6 +37,9 @@ configuration (environment, all optional):
   OPSIGHT_EMBED_MODEL      default nomic-embed-text:v1.5
   OPSIGHT_INDEX_CACHE      default <user cache dir>/opsight/embeddings.json
   OPSIGHT_AUDIT_LOG        audit log file (default: standard error)
+  ANTHROPIC_API_KEY        optional: "ask" then writes an answer with a Claude model
+                           (OPSIGHT_LLM_MODEL, default claude-opus-5-6); without it,
+                           "ask" prints the relevant passages
 `
 
 func main() { os.Exit(run()) }
@@ -52,6 +57,8 @@ func run() int {
 		err = serve(ctx, os.Args[2:])
 	case "search":
 		err = search(ctx, os.Args[2:])
+	case "ask":
+		err = ask(ctx, os.Args[2:])
 	case "index":
 		err = index(ctx)
 	case "version":
@@ -154,4 +161,58 @@ func index(ctx context.Context) error {
 	}
 	fmt.Printf("%d passages embedded with %s, cached in %s\n", len(ix.Chunks()), cfg.EmbedModel, cfg.IndexCache)
 	return nil
+}
+
+// ask answers a question from the runbooks. With an API key in the
+// environment a model writes the answer from the retrieved passages and
+// cites them; without one, or if the model fails, the passages are shown.
+func ask(ctx context.Context, args []string) error {
+	question := strings.Join(args, " ")
+	if question == "" {
+		return fmt.Errorf("ask needs a question")
+	}
+	cfg, err := app.LoadConfig(os.Getenv)
+	if err != nil {
+		return err
+	}
+	ix, warning, err := app.Index(ctx, cfg)
+	if err != nil {
+		return err
+	}
+	mode := rag.ModeRerank
+	if warning != "" {
+		fmt.Fprintln(os.Stderr, "opsight:", warning)
+		mode = rag.ModeBM25
+	}
+	hits, err := ix.Search(ctx, question, 5, mode)
+	if err != nil {
+		return err
+	}
+	var generator answer.Generator
+	if answer.Enabled(os.Getenv) {
+		generator = answer.NewClaude(os.Getenv("OPSIGHT_LLM_MODEL"))
+	}
+	fmt.Print(respond(ctx, generator, question, hits))
+	return nil
+}
+
+// respond renders the answer, falling back to the passages.
+func respond(ctx context.Context, generator answer.Generator, question string, hits []rag.Hit) string {
+	var b strings.Builder
+	if generator != nil {
+		a, err := generator.Generate(ctx, question, hits)
+		if err == nil {
+			fmt.Fprintf(&b, "%s\n\nSources (answer written by %s from these passages):\n", a.Text, a.Model)
+			for _, c := range a.Citations {
+				fmt.Fprintf(&b, "  - %s\n", c)
+			}
+			return b.String()
+		}
+		fmt.Fprintf(&b, "(no generated answer: %v)\n\n", err)
+	}
+	b.WriteString("Here are the relevant passages:\n")
+	for _, h := range hits {
+		fmt.Fprintf(&b, "\n%d. %s > %s  [%s]\n%s\n", h.Rank, h.Title, h.Section, h.Citation, indent(h.Text))
+	}
+	return b.String()
 }
