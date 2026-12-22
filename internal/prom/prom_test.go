@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -21,12 +22,14 @@ func server(t *testing.T, handler http.HandlerFunc) *Client {
 
 func TestQueryDecodesAVector(t *testing.T) {
 	c := server(t, func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet || r.URL.Path != "/api/v1/query" || r.URL.Query().Get("query") != "relay_breaker_state" || r.URL.Query().Get("timeout") == "" {
+		if r.Method != http.MethodGet || r.URL.Path != "/api/v1/query" || r.URL.Query().Get("query") != "relay_breaker_state" || !regexp.MustCompile(`^\d+ms$`).MatchString(r.URL.Query().Get("timeout")) {
 			t.Errorf("unexpected request: %s %s", r.Method, r.URL)
 		}
 		_, _ = w.Write([]byte(`{"status":"success","data":{"resultType":"vector","result":[{"metric":{"provider":"fake-sms"},"value":[1797974285.3,"1"]}]}}`))
 	})
-	series, err := c.Query(context.Background(), "relay_breaker_state")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	series, err := c.Query(ctx, "relay_breaker_state")
 	if err != nil {
 		t.Fatal(err)
 	}

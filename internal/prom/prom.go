@@ -119,8 +119,9 @@ func (e *QueryError) Error() string {
 
 func timeout(ctx context.Context) string {
 	if deadline, ok := ctx.Deadline(); ok {
-		if left := time.Until(deadline); left > 0 {
-			return strconv.FormatFloat(left.Seconds(), 'f', 3, 64) + "s"
+		if left := time.Until(deadline); left >= time.Millisecond {
+			// Prometheus only accepts integer durations: "4999ms", not "4.999s".
+			return strconv.FormatInt(left.Milliseconds(), 10) + "ms"
 		}
 	}
 	return "5s"
