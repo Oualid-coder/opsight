@@ -145,7 +145,7 @@ func demo(ctx context.Context, args []string) error {
 			say("   | %s", clip(line, 140))
 		}
 		var actions tools.SearchRunbooksOut
-		if err := b.Session.Call(ctx, "search_runbooks", tools.SearchRunbooksIn{Query: "What should I do? " + best.Title, Limit: 3}, &actions); err == nil {
+		if err := b.Session.Call(ctx, "search_runbooks", tools.SearchRunbooksIn{Query: "What should I do? " + best.Title, Limit: 10}, &actions); err == nil {
 			for _, h := range actions.Results {
 				if h.Runbook == best.Runbook && h.Section == "Actions" {
 					say("   %s > %s", h.Title, h.Section)

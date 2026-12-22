@@ -1,0 +1,2372 @@
+{
+  "generated_at": "2026-12-22T23:15:09.370457+01:00",
+  "version": "0.1.0",
+  "retrieval": {
+    "questions": 60,
+    "passages": 90,
+    "runbooks": 18,
+    "embedder": "nomic-embed-text:v1.5",
+    "scores": [
+      {
+        "mode": "bm25",
+        "section_top1": 32,
+        "section_top5": 44,
+        "section_mrr": 0.6108333333333332,
+        "runbook_top1": 46,
+        "runbook_top5": 55
+      },
+      {
+        "mode": "embeddings",
+        "section_top1": 28,
+        "section_top5": 48,
+        "section_mrr": 0.5891666666666666,
+        "runbook_top1": 43,
+        "runbook_top5": 56
+      },
+      {
+        "mode": "hybrid",
+        "section_top1": 30,
+        "section_top5": 50,
+        "section_mrr": 0.6213888888888889,
+        "runbook_top1": 45,
+        "runbook_top5": 56
+      },
+      {
+        "mode": "hybrid+rerank",
+        "section_top1": 35,
+        "section_top5": 50,
+        "section_mrr": 0.6761111111111112,
+        "runbook_top1": 45,
+        "runbook_top5": 56
+      }
+    ],
+    "misses": [
+      {
+        "mode": "bm25",
+        "question": "Which query tells me how many calls were skipped because the SMS circuit was tripped?",
+        "expected": "sms-breaker-open#Metrics and queries",
+        "got": "sms-breaker-open#Symptoms"
+      },
+      {
+        "mode": "bm25",
+        "question": "How can I confirm that text messages are flowing again after the provider came back?",
+        "expected": "sms-breaker-open#Verification",
+        "got": "poison-messages#Symptoms"
+      },
+      {
+        "mode": "bm25",
+        "question": "The SMS provider returns errors about a third of the time but is not completely down. Why doesn't the circuit breaker open?",
+        "expected": "provider-high-failure-rate#Probable causes",
+        "got": "sms-breaker-open#Probable causes"
+      },
+      {
+        "mode": "bm25",
+        "question": "Should we increase the number of retries when a provider is flaky?",
+        "expected": "provider-high-failure-rate#Actions",
+        "got": "provider-high-failure-rate#Metrics and queries"
+      },
+      {
+        "mode": "bm25",
+        "question": "How do I know deliveries have resumed after a total outage?",
+        "expected": "deliveries-failing-all-channels#Verification",
+        "got": "monitoring-blind#Probable causes"
+      },
+      {
+        "mode": "bm25",
+        "question": "What usually causes workers to fall behind the API?",
+        "expected": "queue-backlog-growing#Probable causes",
+        "got": "poison-messages#Probable causes"
+      },
+      {
+        "mode": "bm25",
+        "question": "Can I turn off the rate limiter temporarily to stop the 429 errors?",
+        "expected": "rate-limiter-rejecting#Actions",
+        "got": "rate-limiter-rejecting#Probable causes"
+      },
+      {
+        "mode": "bm25",
+        "question": "How do I see which scope, client or phone, is being throttled?",
+        "expected": "rate-limiter-rejecting#Metrics and queries",
+        "got": "rate-limiter-rejecting#Symptoms"
+      },
+      {
+        "mode": "bm25",
+        "question": "What is the PromQL for the 95th percentile of the time between a request and its delivery?",
+        "expected": "high-delivery-latency#Metrics and queries",
+        "got": "high-delivery-latency#Symptoms"
+      },
+      {
+        "mode": "bm25",
+        "question": "What latency should I see once the slowdown is fixed?",
+        "expected": "high-delivery-latency#Verification",
+        "got": "fallback-channel-saturated#Actions"
+      },
+      {
+        "mode": "bm25",
+        "question": "Do we have any Prometheus metric for the database?",
+        "expected": "dynamodb-slow#Metrics and queries",
+        "got": "deliveries-failing-all-channels#Symptoms"
+      },
+      {
+        "mode": "bm25",
+        "question": "What happens to deliveries that were in progress when a worker died?",
+        "expected": "worker-stuck#Probable causes",
+        "got": "otp-not-received-or-duplicated#Probable causes"
+      },
+      {
+        "mode": "bm25",
+        "question": "A user received the same code twice. How is that possible?",
+        "expected": "otp-not-received-or-duplicated#Probable causes",
+        "got": "otp-not-received-or-duplicated#Symptoms"
+      },
+      {
+        "mode": "bm25",
+        "question": "A customer says a code never arrived. What do I need from them to investigate?",
+        "expected": "otp-not-received-or-duplicated#Actions",
+        "got": "rate-limiter-rejecting#Symptoms"
+      },
+      {
+        "mode": "bm25",
+        "question": "How do I verify the API is back and that authentication is on?",
+        "expected": "api-unhealthy#Verification",
+        "got": "dynamodb-slow#Verification"
+      },
+      {
+        "mode": "bm25",
+        "question": "Query for deliveries broken down by channel",
+        "expected": "fallback-channel-saturated#Metrics and queries",
+        "got": "fallback-channel-saturated#Actions"
+      },
+      {
+        "mode": "embeddings",
+        "question": "How can I confirm that text messages are flowing again after the provider came back?",
+        "expected": "sms-breaker-open#Verification",
+        "got": "sms-breaker-open#Actions"
+      },
+      {
+        "mode": "embeddings",
+        "question": "The SMS provider returns errors about a third of the time but is not completely down. Why doesn't the circuit breaker open?",
+        "expected": "provider-high-failure-rate#Probable causes",
+        "got": "sms-breaker-open#Probable causes"
+      },
+      {
+        "mode": "embeddings",
+        "question": "What could make SMS, WhatsApp and e-mail all fail at the same moment?",
+        "expected": "deliveries-failing-all-channels#Probable causes",
+        "got": "fallback-channel-saturated#Symptoms"
+      },
+      {
+        "mode": "embeddings",
+        "question": "How do I see which scope, client or phone, is being throttled?",
+        "expected": "rate-limiter-rejecting#Metrics and queries",
+        "got": "rate-limiter-rejecting#Symptoms"
+      },
+      {
+        "mode": "embeddings",
+        "question": "A user says they are blocked after asking for a code a few times in a row",
+        "expected": "rate-limiter-rejecting#Symptoms",
+        "got": "otp-verification-failures#Probable causes"
+      },
+      {
+        "mode": "embeddings",
+        "question": "Delivery is slow end to end but the provider calls themselves are fast. Where is the time going?",
+        "expected": "high-delivery-latency#Probable causes",
+        "got": "provider-timeouts#Symptoms"
+      },
+      {
+        "mode": "embeddings",
+        "question": "What latency should I see once the slowdown is fixed?",
+        "expected": "high-delivery-latency#Verification",
+        "got": "high-delivery-latency#Actions"
+      },
+      {
+        "mode": "embeddings",
+        "question": "Send and verify return 500 and the logs mention ProvisionedThroughputExceededException",
+        "expected": "dynamodb-slow#Symptoms",
+        "got": "oidc-token-expired#Metrics and queries"
+      },
+      {
+        "mode": "embeddings",
+        "question": "How is the fraud score computed, and from what score is a request blocked?",
+        "expected": "sms-pumping-fraud#Probable causes",
+        "got": "sms-pumping-fraud#Metrics and queries"
+      },
+      {
+        "mode": "embeddings",
+        "question": "Which ratio reveals codes that are sent but never verified?",
+        "expected": "sms-pumping-fraud#Metrics and queries",
+        "got": "otp-not-received-or-duplicated#Verification"
+      },
+      {
+        "mode": "embeddings",
+        "question": "Users say the code they received does not work",
+        "expected": "otp-verification-failures#Symptoms",
+        "got": "otp-not-received-or-duplicated#Symptoms"
+      },
+      {
+        "mode": "embeddings",
+        "question": "Query for deliveries broken down by channel",
+        "expected": "fallback-channel-saturated#Metrics and queries",
+        "got": "deliveries-failing-all-channels#Symptoms"
+      },
+      {
+        "mode": "hybrid",
+        "question": "How can I confirm that text messages are flowing again after the provider came back?",
+        "expected": "sms-breaker-open#Verification",
+        "got": "sms-breaker-open#Probable causes"
+      },
+      {
+        "mode": "hybrid",
+        "question": "The SMS provider returns errors about a third of the time but is not completely down. Why doesn't the circuit breaker open?",
+        "expected": "provider-high-failure-rate#Probable causes",
+        "got": "sms-breaker-open#Probable causes"
+      },
+      {
+        "mode": "hybrid",
+        "question": "Should we increase the number of retries when a provider is flaky?",
+        "expected": "provider-high-failure-rate#Actions",
+        "got": "provider-high-failure-rate#Metrics and queries"
+      },
+      {
+        "mode": "hybrid",
+        "question": "What could make SMS, WhatsApp and e-mail all fail at the same moment?",
+        "expected": "deliveries-failing-all-channels#Probable causes",
+        "got": "fallback-channel-saturated#Symptoms"
+      },
+      {
+        "mode": "hybrid",
+        "question": "How do I know deliveries have resumed after a total outage?",
+        "expected": "deliveries-failing-all-channels#Verification",
+        "got": "sms-breaker-open#Actions"
+      },
+      {
+        "mode": "hybrid",
+        "question": "How do I see which scope, client or phone, is being throttled?",
+        "expected": "rate-limiter-rejecting#Metrics and queries",
+        "got": "rate-limiter-rejecting#Symptoms"
+      },
+      {
+        "mode": "hybrid",
+        "question": "What is the PromQL for the 95th percentile of the time between a request and its delivery?",
+        "expected": "high-delivery-latency#Metrics and queries",
+        "got": "high-delivery-latency#Symptoms"
+      },
+      {
+        "mode": "hybrid",
+        "question": "Do we have any Prometheus metric for the database?",
+        "expected": "dynamodb-slow#Metrics and queries",
+        "got": "monitoring-blind#Metrics and queries"
+      },
+      {
+        "mode": "hybrid",
+        "question": "What happens to deliveries that were in progress when a worker died?",
+        "expected": "worker-stuck#Probable causes",
+        "got": "otp-not-received-or-duplicated#Probable causes"
+      },
+      {
+        "mode": "hybrid",
+        "question": "Query for deliveries broken down by channel",
+        "expected": "fallback-channel-saturated#Metrics and queries",
+        "got": "fallback-channel-saturated#Actions"
+      },
+      {
+        "mode": "hybrid+rerank",
+        "question": "How can I confirm that text messages are flowing again after the provider came back?",
+        "expected": "sms-breaker-open#Verification",
+        "got": "sms-breaker-open#Probable causes"
+      },
+      {
+        "mode": "hybrid+rerank",
+        "question": "The SMS provider returns errors about a third of the time but is not completely down. Why doesn't the circuit breaker open?",
+        "expected": "provider-high-failure-rate#Probable causes",
+        "got": "sms-breaker-open#Probable causes"
+      },
+      {
+        "mode": "hybrid+rerank",
+        "question": "Should we increase the number of retries when a provider is flaky?",
+        "expected": "provider-high-failure-rate#Actions",
+        "got": "provider-high-failure-rate#Metrics and queries"
+      },
+      {
+        "mode": "hybrid+rerank",
+        "question": "What could make SMS, WhatsApp and e-mail all fail at the same moment?",
+        "expected": "deliveries-failing-all-channels#Probable causes",
+        "got": "fallback-channel-saturated#Probable causes"
+      },
+      {
+        "mode": "hybrid+rerank",
+        "question": "How do I know deliveries have resumed after a total outage?",
+        "expected": "deliveries-failing-all-channels#Verification",
+        "got": "sms-breaker-open#Actions"
+      },
+      {
+        "mode": "hybrid+rerank",
+        "question": "How do I see which scope, client or phone, is being throttled?",
+        "expected": "rate-limiter-rejecting#Metrics and queries",
+        "got": "rate-limiter-rejecting#Symptoms"
+      },
+      {
+        "mode": "hybrid+rerank",
+        "question": "What is the PromQL for the 95th percentile of the time between a request and its delivery?",
+        "expected": "high-delivery-latency#Metrics and queries",
+        "got": "high-delivery-latency#Symptoms"
+      },
+      {
+        "mode": "hybrid+rerank",
+        "question": "Do we have any Prometheus metric for the database?",
+        "expected": "dynamodb-slow#Metrics and queries",
+        "got": "monitoring-blind#Metrics and queries"
+      },
+      {
+        "mode": "hybrid+rerank",
+        "question": "What happens to deliveries that were in progress when a worker died?",
+        "expected": "worker-stuck#Probable causes",
+        "got": "otp-not-received-or-duplicated#Probable causes"
+      },
+      {
+        "mode": "hybrid+rerank",
+        "question": "Query for deliveries broken down by channel",
+        "expected": "fallback-channel-saturated#Metrics and queries",
+        "got": "fallback-channel-saturated#Actions"
+      }
+    ]
+  },
+  "incidents": [
+    {
+      "name": "sms-outage-make-chaos",
+      "what": "Relay's own `make chaos`: 1000 OTPs at 25/s, SMS provider down in the middle of the run",
+      "expected_runbook": "sms-breaker-open",
+      "checks": [
+        {
+          "desc": "SMS breaker is open or probing  [query_metrics max by (provider) (relay_breaker_state{provider=\"fake-sms\"})]",
+          "ok": true,
+          "detail": "provider=fake-sms 1"
+        },
+        {
+          "desc": "SMS calls are short-circuited  [query_metrics increase(relay_breaker_rejections_total{provider=\"fake-sms\"}[30s])]",
+          "ok": true,
+          "detail": "job=relay-worker provider=fake-sms 190"
+        },
+        {
+          "desc": "worker logs contain \"circuit breaker state changed\"  [tail_logs]",
+          "ok": false,
+          "detail": "0 of 200 warning lines"
+        },
+        {
+          "desc": "worker logs contain \"falling back to next channel\"  [tail_logs]",
+          "ok": true,
+          "detail": "200 of 200 warning lines"
+        }
+      ],
+      "signals_ok": false,
+      "top_runbooks": [
+        "sms-breaker-open",
+        "fallback-channel-saturated"
+      ],
+      "runbook_rank": 1,
+      "runbook_in_top3": true,
+      "passed": false,
+      "investigation": {
+        "steps": [
+          {
+            "tool": "get_alerts",
+            "args": "{}",
+            "finding": "0 firing, 1 pending ProviderCircuitBreakerOpen (pending)"
+          },
+          {
+            "tool": "list_services",
+            "args": "{}",
+            "finding": "11 services, all running"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"up\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"max by (provider) (relay_breaker_state)\"}",
+            "finding": "ABNORMAL provider=fake-sms = 1"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (from, to) (rate(relay_channel_fallbacks_total[30s]))\"}",
+            "finding": "ABNORMAL from=sms to=whatsapp = 8.04"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (provider) (rate(relay_send_attempts_total{outcome=\\\"transient_error\\\"}[30s])) / sum by (provider) (rate(relay_send_attempts_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"increase(relay_delivery_failures_total[30s])\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (scope) (rate(relay_rate_limited_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (decision) (rate(relay_fraud_decisions_total{decision!=\\\"allow\\\"}[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[30s])))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum(rate(relay_otp_requests_total[30s])) - sum(rate(relay_otp_delivered_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"worker\",\"lines\":200,\"since\":\"37s\",\"min_level\":\"warn\"}",
+            "finding": "200 warning lines: falling back to next channel from=sms to=whatsapp; circuit breaker state changed provider=fake-sms from=half-open to=open; circuit breaker state changed provider=fake-sms from=open to=half-open"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"api\",\"lines\":200,\"since\":\"37s\",\"min_level\":\"warn\"}",
+            "finding": "0 warning lines"
+          },
+          {
+            "tool": "search_runbooks",
+            "args": "{\"query\":\"ProviderCircuitBreakerOpen provider=fake-sms: Circuit breaker open for fake-sms. relay_breaker_state provider=fake-sms = 1. relay_channel_fallbacks_total from=sms to=whatsapp = 8.04. falling back to next channel from=sms to=whatsapp. circuit breaker state changed provider=fake-sms from=half-open to=open. circuit breaker state changed provider=fake-sms from=open to=half-open\",\"limit\":10}",
+            "finding": "hybrid+rerank search: runbooks/sms-breaker-open.md#symptoms, runbooks/sms-breaker-open.md#verification, runbooks/sms-breaker-open.md#metrics-and-queries"
+          }
+        ],
+        "signals": [
+          "alert ProviderCircuitBreakerOpen provider=fake-sms: Circuit breaker open for fake-sms",
+          "metric relay_breaker_state provider=fake-sms = 1",
+          "metric relay_channel_fallbacks_total from=sms to=whatsapp = 8.04",
+          "worker log: falling back to next channel from=sms to=whatsapp",
+          "worker log: circuit breaker state changed provider=fake-sms from=half-open to=open",
+          "worker log: circuit breaker state changed provider=fake-sms from=open to=half-open"
+        ],
+        "query": "ProviderCircuitBreakerOpen provider=fake-sms: Circuit breaker open for fake-sms. relay_breaker_state provider=fake-sms = 1. relay_channel_fallbacks_total from=sms to=whatsapp = 8.04. falling back to next channel from=sms to=whatsapp. circuit breaker state changed provider=fake-sms from=half-open to=open. circuit breaker state changed provider=fake-sms from=open to=half-open",
+        "mode": "hybrid+rerank",
+        "runbooks": [
+          {
+            "rank": 1,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Symptoms",
+            "citation": "runbooks/sms-breaker-open.md#symptoms",
+            "score": 0.0325,
+            "text": "- Alert `ProviderCircuitBreakerOpen` is pending or firing with `provider=\"fake-sms\"`.\n- Users still receive their code, but on WhatsApp or e-mail instead of a text message.\n- Worker logs show `circuit breaker state changed` with `to=open`, then many `provider skipped: circuit breaker open` and `falling back to next channel` lines with `from=sms`.\n- Delivery latency stays close to normal: an open breaker short-circuits the dead provider instead of waiting for it."
+          },
+          {
+            "rank": 2,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Verification",
+            "citation": "runbooks/sms-breaker-open.md#verification",
+            "score": 0.0325,
+            "text": "- `max by (provider) (relay_breaker_state)` is back to 0 for `fake-sms`.\n- The worker logs show `circuit breaker state changed` with `to=closed`.\n- `rate(relay_otp_delivered_total{channel=\"sms\"}[1m])` is above zero again and `rate(relay_channel_fallbacks_total{from=\"sms\"}[1m])` falls back to zero.\n- The `ProviderCircuitBreakerOpen` alert resolves."
+          },
+          {
+            "rank": 3,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Metrics and queries",
+            "citation": "runbooks/sms-breaker-open.md#metrics-and-queries",
+            "score": 0.0317,
+            "text": "- Breaker state per provider (0 closed, 1 open, 2 half-open): `max by (provider) (relay_breaker_state)`\n- How often it opened recently: `increase(relay_breaker_transitions_total{provider=\"fake-sms\",to=\"open\"}[15m])`\n- Calls short-circuited while open: `rate(relay_breaker_rejections_total{provider=\"fake-sms\"}[1m])`\n- Where the traffic went: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`\n- Logs: `tail_logs` on `worker` with `min_level=warn`."
+          },
+          {
+            "rank": 4,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Actions",
+            "citation": "runbooks/sms-breaker-open.md#actions",
+            "score": 0.0308,
+            "text": "1. Confirm the outage on the provider side (status page, provider support) before touching anything: the breaker is doing its job and traffic is already falling back.\n2. Check that the fallback channel is healthy (see the runbook \"Fallback channel saturated\"). If WhatsApp is failing too, escalate: deliveries will start failing on every channel.\n3. Do not restart the worker to \"reset\" the breaker: its state is in memory and a restart only sends 5 more calls per worker to a dead provider.\n4. If the outage lasts, tell support that codes arrive on another channel, and consider switching the default channel preference for new requests.\n5. If a fault was injected for a test, ask whoever ran it to remove it."
+          },
+          {
+            "rank": 5,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Probable causes",
+            "citation": "runbooks/sms-breaker-open.md#probable-causes",
+            "score": 0.0308,
+            "text": "The breaker opens after 5 consecutive transient failures of the SMS provider and stays open for a 10 second cooldown, then lets a single probe through (half-open). A breaker that reopens again and again means the provider is still down: provider outage, expired provider credentials, a network path to the provider that is broken, or a fault injected on purpose (`fake provider faults changed` in the worker logs with `down=true`)."
+          },
+          {
+            "rank": 6,
+            "runbook": "fallback-channel-saturated",
+            "title": "Fallback channel saturated",
+            "section": "Metrics and queries",
+            "citation": "runbooks/fallback-channel-saturated.md#metrics-and-queries",
+            "score": 0.0306,
+            "text": "- Fallbacks by hop: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`\n- Deliveries by channel: `sum by (channel) (rate(relay_otp_delivered_total[1m]))`\n- Health of the fallback provider: `sum by (provider, outcome) (rate(relay_send_attempts_total{provider=\"fake-whatsapp\"}[1m]))`\n- Its breaker: `max by (provider) (relay_breaker_state)`\n- Its latency: `histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[5m])))`"
+          },
+          {
+            "rank": 7,
+            "runbook": "fallback-channel-saturated",
+            "title": "Fallback channel saturated",
+            "section": "Actions",
+            "citation": "runbooks/fallback-channel-saturated.md#actions",
+            "score": 0.0299,
+            "text": "1. Confirm the cascade with the fallback query: traffic on the `whatsapp` to `email` hop is the signal.\n2. Check the quota and the throttling limits of the fallback provider with its owner; a temporary quota raise is a commercial action.\n3. Work on the root cause: the first provider. See \"SMS circuit breaker open\".\n4. If the third channel also degrades, prepare for \"Deliveries failing on every channel\" and declare an incident early.\n5. Tell support which channel users should look at."
+          },
+          {
+            "rank": 8,
+            "runbook": "fallback-channel-saturated",
+            "title": "Fallback channel saturated",
+            "section": "Symptoms",
+            "citation": "runbooks/fallback-channel-saturated.md#symptoms",
+            "score": 0.029,
+            "text": "- SMS has been failing for a while and WhatsApp, which absorbs its traffic, starts failing or slowing down too.\n- Worker logs show `falling back to next channel` with `from=whatsapp` and `to=email`: the second fallback is in use.\n- A growing share of codes is delivered by e-mail, the slowest and least-read channel.\n- Messaging costs shift: the fallback channel is billed at a different price."
+          },
+          {
+            "rank": 9,
+            "runbook": "fallback-channel-saturated",
+            "title": "Fallback channel saturated",
+            "section": "Verification",
+            "citation": "runbooks/fallback-channel-saturated.md#verification",
+            "score": 0.0288,
+            "text": "- `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))` is back to zero on every hop.\n- Deliveries are back on the preferred channel.\n- Every breaker is closed and no delivery failed on all channels in the meantime (`increase(relay_delivery_failures_total[30m])` is 0)."
+          },
+          {
+            "rank": 10,
+            "runbook": "fallback-channel-saturated",
+            "title": "Fallback channel saturated",
+            "section": "Probable causes",
+            "citation": "runbooks/fallback-channel-saturated.md#probable-causes",
+            "score": 0.0284,
+            "text": "The fallback order is sms, then whatsapp, then email, starting at the preferred channel. When the first provider is down, the second receives its normal traffic plus all the redirected traffic, often several times its usual volume. It can throttle us, exceed its contracted quota or slow down. Each provider has its own circuit breaker, so the cascade is contained, but the end of the chain is e-mail, and after it there is nothing: messages are requeued."
+          }
+        ]
+      }
+    },
+    {
+      "name": "sms-outage",
+      "what": "SMS provider down (fault endpoint) under 8 requests per second",
+      "expected_runbook": "sms-breaker-open",
+      "checks": [
+        {
+          "desc": "SMS breaker is open or probing  [query_metrics max by (provider) (relay_breaker_state{provider=\"fake-sms\"})]",
+          "ok": true,
+          "detail": "provider=fake-sms 1"
+        },
+        {
+          "desc": "traffic falls back from sms to whatsapp  [query_metrics sum by (from, to) (rate(relay_channel_fallbacks_total{from=\"sms\",to=\"whatsapp\"}[30s]))]",
+          "ok": true,
+          "detail": "from=sms to=whatsapp 5.16"
+        },
+        {
+          "desc": "worker logs contain \"circuit breaker state changed\"  [tail_logs]",
+          "ok": true,
+          "detail": "5 of 172 warning lines"
+        }
+      ],
+      "signals_ok": true,
+      "top_runbooks": [
+        "sms-breaker-open",
+        "fallback-channel-saturated",
+        "provider-high-failure-rate"
+      ],
+      "runbook_rank": 1,
+      "runbook_in_top3": true,
+      "passed": true,
+      "investigation": {
+        "steps": [
+          {
+            "tool": "get_alerts",
+            "args": "{}",
+            "finding": "0 firing, 1 pending ProviderCircuitBreakerOpen (pending)"
+          },
+          {
+            "tool": "list_services",
+            "args": "{}",
+            "finding": "11 services, all running"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"up\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"max by (provider) (relay_breaker_state)\"}",
+            "finding": "ABNORMAL provider=fake-sms = 1"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (from, to) (rate(relay_channel_fallbacks_total[30s]))\"}",
+            "finding": "ABNORMAL from=sms to=whatsapp = 6.76"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (provider) (rate(relay_send_attempts_total{outcome=\\\"transient_error\\\"}[30s])) / sum by (provider) (rate(relay_send_attempts_total[30s]))\"}",
+            "finding": "ABNORMAL provider=fake-sms = 1"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"increase(relay_delivery_failures_total[30s])\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (scope) (rate(relay_rate_limited_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (decision) (rate(relay_fraud_decisions_total{decision!=\\\"allow\\\"}[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[30s])))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum(rate(relay_otp_requests_total[30s])) - sum(rate(relay_otp_delivered_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"worker\",\"lines\":200,\"since\":\"21s\",\"min_level\":\"warn\"}",
+            "finding": "179 warning lines: falling back to next channel from=sms to=whatsapp; circuit breaker state changed provider=fake-sms from=half-open to=open; circuit breaker state changed provider=fake-sms from=open to=half-open"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"api\",\"lines\":200,\"since\":\"21s\",\"min_level\":\"warn\"}",
+            "finding": "0 warning lines"
+          },
+          {
+            "tool": "search_runbooks",
+            "args": "{\"query\":\"ProviderCircuitBreakerOpen provider=fake-sms: Circuit breaker open for fake-sms. relay_breaker_state provider=fake-sms = 1. relay_channel_fallbacks_total from=sms to=whatsapp = 6.76. relay_send_attempts_total transient_error ratio provider=fake-sms = 1. falling back to next channel from=sms to=whatsapp. circuit breaker state changed provider=fake-sms from=half-open to=open. circuit breaker state changed provider=fake-sms from=open to=half-open\",\"limit\":10}",
+            "finding": "hybrid+rerank search: runbooks/sms-breaker-open.md#metrics-and-queries, runbooks/sms-breaker-open.md#verification, runbooks/sms-breaker-open.md#symptoms"
+          }
+        ],
+        "signals": [
+          "alert ProviderCircuitBreakerOpen provider=fake-sms: Circuit breaker open for fake-sms",
+          "metric relay_breaker_state provider=fake-sms = 1",
+          "metric relay_channel_fallbacks_total from=sms to=whatsapp = 6.76",
+          "metric relay_send_attempts_total transient_error ratio provider=fake-sms = 1",
+          "worker log: falling back to next channel from=sms to=whatsapp",
+          "worker log: circuit breaker state changed provider=fake-sms from=half-open to=open",
+          "worker log: circuit breaker state changed provider=fake-sms from=open to=half-open"
+        ],
+        "query": "ProviderCircuitBreakerOpen provider=fake-sms: Circuit breaker open for fake-sms. relay_breaker_state provider=fake-sms = 1. relay_channel_fallbacks_total from=sms to=whatsapp = 6.76. relay_send_attempts_total transient_error ratio provider=fake-sms = 1. falling back to next channel from=sms to=whatsapp. circuit breaker state changed provider=fake-sms from=half-open to=open. circuit breaker state changed provider=fake-sms from=open to=half-open",
+        "mode": "hybrid+rerank",
+        "runbooks": [
+          {
+            "rank": 1,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Metrics and queries",
+            "citation": "runbooks/sms-breaker-open.md#metrics-and-queries",
+            "score": 0.0317,
+            "text": "- Breaker state per provider (0 closed, 1 open, 2 half-open): `max by (provider) (relay_breaker_state)`\n- How often it opened recently: `increase(relay_breaker_transitions_total{provider=\"fake-sms\",to=\"open\"}[15m])`\n- Calls short-circuited while open: `rate(relay_breaker_rejections_total{provider=\"fake-sms\"}[1m])`\n- Where the traffic went: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`\n- Logs: `tail_logs` on `worker` with `min_level=warn`."
+          },
+          {
+            "rank": 2,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Verification",
+            "citation": "runbooks/sms-breaker-open.md#verification",
+            "score": 0.0328,
+            "text": "- `max by (provider) (relay_breaker_state)` is back to 0 for `fake-sms`.\n- The worker logs show `circuit breaker state changed` with `to=closed`.\n- `rate(relay_otp_delivered_total{channel=\"sms\"}[1m])` is above zero again and `rate(relay_channel_fallbacks_total{from=\"sms\"}[1m])` falls back to zero.\n- The `ProviderCircuitBreakerOpen` alert resolves."
+          },
+          {
+            "rank": 3,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Symptoms",
+            "citation": "runbooks/sms-breaker-open.md#symptoms",
+            "score": 0.0323,
+            "text": "- Alert `ProviderCircuitBreakerOpen` is pending or firing with `provider=\"fake-sms\"`.\n- Users still receive their code, but on WhatsApp or e-mail instead of a text message.\n- Worker logs show `circuit breaker state changed` with `to=open`, then many `provider skipped: circuit breaker open` and `falling back to next channel` lines with `from=sms`.\n- Delivery latency stays close to normal: an open breaker short-circuits the dead provider instead of waiting for it."
+          },
+          {
+            "rank": 4,
+            "runbook": "fallback-channel-saturated",
+            "title": "Fallback channel saturated",
+            "section": "Metrics and queries",
+            "citation": "runbooks/fallback-channel-saturated.md#metrics-and-queries",
+            "score": 0.0306,
+            "text": "- Fallbacks by hop: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`\n- Deliveries by channel: `sum by (channel) (rate(relay_otp_delivered_total[1m]))`\n- Health of the fallback provider: `sum by (provider, outcome) (rate(relay_send_attempts_total{provider=\"fake-whatsapp\"}[1m]))`\n- Its breaker: `max by (provider) (relay_breaker_state)`\n- Its latency: `histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[5m])))`"
+          },
+          {
+            "rank": 5,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Probable causes",
+            "citation": "runbooks/sms-breaker-open.md#probable-causes",
+            "score": 0.0305,
+            "text": "The breaker opens after 5 consecutive transient failures of the SMS provider and stays open for a 10 second cooldown, then lets a single probe through (half-open). A breaker that reopens again and again means the provider is still down: provider outage, expired provider credentials, a network path to the provider that is broken, or a fault injected on purpose (`fake provider faults changed` in the worker logs with `down=true`)."
+          },
+          {
+            "rank": 6,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Actions",
+            "citation": "runbooks/sms-breaker-open.md#actions",
+            "score": 0.0303,
+            "text": "1. Confirm the outage on the provider side (status page, provider support) before touching anything: the breaker is doing its job and traffic is already falling back.\n2. Check that the fallback channel is healthy (see the runbook \"Fallback channel saturated\"). If WhatsApp is failing too, escalate: deliveries will start failing on every channel.\n3. Do not restart the worker to \"reset\" the breaker: its state is in memory and a restart only sends 5 more calls per worker to a dead provider.\n4. If the outage lasts, tell support that codes arrive on another channel, and consider switching the default channel preference for new requests.\n5. If a fault was injected for a test, ask whoever ran it to remove it."
+          },
+          {
+            "rank": 7,
+            "runbook": "fallback-channel-saturated",
+            "title": "Fallback channel saturated",
+            "section": "Actions",
+            "citation": "runbooks/fallback-channel-saturated.md#actions",
+            "score": 0.0292,
+            "text": "1. Confirm the cascade with the fallback query: traffic on the `whatsapp` to `email` hop is the signal.\n2. Check the quota and the throttling limits of the fallback provider with its owner; a temporary quota raise is a commercial action.\n3. Work on the root cause: the first provider. See \"SMS circuit breaker open\".\n4. If the third channel also degrades, prepare for \"Deliveries failing on every channel\" and declare an incident early.\n5. Tell support which channel users should look at."
+          },
+          {
+            "rank": 8,
+            "runbook": "provider-high-failure-rate",
+            "title": "Provider failure rate above 20%",
+            "section": "Metrics and queries",
+            "citation": "runbooks/provider-high-failure-rate.md#metrics-and-queries",
+            "score": 0.0284,
+            "text": "- Share of failed calls per provider: `sum by (provider) (rate(relay_send_attempts_total{outcome=\"transient_error\"}[2m])) / sum by (provider) (rate(relay_send_attempts_total[2m]))`\n- Retries per provider: `sum by (provider) (rate(relay_send_retries_total[1m]))`\n- Calls by outcome: `sum by (provider, outcome) (rate(relay_send_attempts_total[1m]))`\n- Breaker flapping: `increase(relay_breaker_transitions_total[10m])`\n- Logs: `tail_logs` on `worker`, look for `retrying provider` and the `error` field."
+          },
+          {
+            "rank": 9,
+            "runbook": "deliveries-failing-all-channels",
+            "title": "Deliveries failing on every channel",
+            "section": "Metrics and queries",
+            "citation": "runbooks/deliveries-failing-all-channels.md#metrics-and-queries",
+            "score": 0.028,
+            "text": "- Messages for which every channel failed: `increase(relay_delivery_failures_total[5m])`\n- Breaker state of all providers: `max by (provider) (relay_breaker_state)` (several at 1 is the signature)\n- Accepted versus delivered: `sum(rate(relay_otp_requests_total[1m]))` against `sum(rate(relay_otp_delivered_total[1m]))`\n- Failed calls per provider: `sum by (provider) (rate(relay_send_attempts_total{outcome=\"transient_error\"}[1m]))`\n- Logs: `tail_logs` on `worker` with `min_level=warn`."
+          },
+          {
+            "rank": 10,
+            "runbook": "fallback-channel-saturated",
+            "title": "Fallback channel saturated",
+            "section": "Verification",
+            "citation": "runbooks/fallback-channel-saturated.md#verification",
+            "score": 0.028,
+            "text": "- `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))` is back to zero on every hop.\n- Deliveries are back on the preferred channel.\n- Every breaker is closed and no delivery failed on all channels in the meantime (`increase(relay_delivery_failures_total[30m])` is 0)."
+          }
+        ]
+      }
+    },
+    {
+      "name": "sms-degraded",
+      "what": "SMS provider failing 40% of its calls",
+      "expected_runbook": "provider-high-failure-rate",
+      "checks": [
+        {
+          "desc": "more than 20% of SMS calls fail  [query_metrics sum by (provider) (rate(relay_send_attempts_total{provider=\"fake-sms\",outcome=\"transient_error\"}[30s])) / sum by (provider) (rate(relay_send_attempts_total{provider=\"fake-sms\"}[30s]))]",
+          "ok": true,
+          "detail": "provider=fake-sms 0.415"
+        },
+        {
+          "desc": "retries against the SMS provider  [query_metrics sum by (provider) (rate(relay_send_retries_total{provider=\"fake-sms\"}[30s]))]",
+          "ok": true,
+          "detail": "provider=fake-sms 2.72"
+        }
+      ],
+      "signals_ok": true,
+      "top_runbooks": [
+        "sms-breaker-open",
+        "fallback-channel-saturated",
+        "provider-high-failure-rate"
+      ],
+      "runbook_rank": 3,
+      "runbook_in_top3": true,
+      "passed": true,
+      "investigation": {
+        "steps": [
+          {
+            "tool": "get_alerts",
+            "args": "{}",
+            "finding": "0 firing, 1 pending ProviderHighFailureRate (pending)"
+          },
+          {
+            "tool": "list_services",
+            "args": "{}",
+            "finding": "11 services, all running"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"up\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"max by (provider) (relay_breaker_state)\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (from, to) (rate(relay_channel_fallbacks_total[30s]))\"}",
+            "finding": "ABNORMAL from=sms to=whatsapp = 3.6"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (provider) (rate(relay_send_attempts_total{outcome=\\\"transient_error\\\"}[30s])) / sum by (provider) (rate(relay_send_attempts_total[30s]))\"}",
+            "finding": "ABNORMAL provider=fake-sms = 0.415"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"increase(relay_delivery_failures_total[30s])\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (scope) (rate(relay_rate_limited_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (decision) (rate(relay_fraud_decisions_total{decision!=\\\"allow\\\"}[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[30s])))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum(rate(relay_otp_requests_total[30s])) - sum(rate(relay_otp_delivered_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"worker\",\"lines\":200,\"since\":\"26s\",\"min_level\":\"warn\"}",
+            "finding": "94 warning lines: falling back to next channel from=sms to=whatsapp; circuit breaker state changed provider=fake-sms from=closed to=open; circuit breaker state changed provider=fake-sms from=half-open to=closed; circuit breaker state changed provider=fake-sms from=open to=half-open"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"api\",\"lines\":200,\"since\":\"26s\",\"min_level\":\"warn\"}",
+            "finding": "0 warning lines"
+          },
+          {
+            "tool": "search_runbooks",
+            "args": "{\"query\":\"ProviderHighFailureRate provider=fake-sms: More than 20% of calls to fake-sms are failing. relay_channel_fallbacks_total from=sms to=whatsapp = 3.6. relay_send_attempts_total transient_error ratio provider=fake-sms = 0.415. falling back to next channel from=sms to=whatsapp. circuit breaker state changed provider=fake-sms from=closed to=open. circuit breaker state changed provider=fake-sms from=half-open to=closed. circuit breaker state changed provider=fake-sms from=open to=h\",\"limit\":10}",
+            "finding": "hybrid+rerank search: runbooks/sms-breaker-open.md#metrics-and-queries, runbooks/sms-breaker-open.md#verification, runbooks/sms-breaker-open.md#symptoms"
+          }
+        ],
+        "signals": [
+          "alert ProviderHighFailureRate provider=fake-sms: More than 20% of calls to fake-sms are failing",
+          "metric relay_channel_fallbacks_total from=sms to=whatsapp = 3.6",
+          "metric relay_send_attempts_total transient_error ratio provider=fake-sms = 0.415",
+          "worker log: falling back to next channel from=sms to=whatsapp",
+          "worker log: circuit breaker state changed provider=fake-sms from=closed to=open",
+          "worker log: circuit breaker state changed provider=fake-sms from=half-open to=closed",
+          "worker log: circuit breaker state changed provider=fake-sms from=open to=half-open"
+        ],
+        "query": "ProviderHighFailureRate provider=fake-sms: More than 20% of calls to fake-sms are failing. relay_channel_fallbacks_total from=sms to=whatsapp = 3.6. relay_send_attempts_total transient_error ratio provider=fake-sms = 0.415. falling back to next channel from=sms to=whatsapp. circuit breaker state changed provider=fake-sms from=closed to=open. circuit breaker state changed provider=fake-sms from=half-open to=closed. circuit breaker state changed provider=fake-sms from=open to=h",
+        "mode": "hybrid+rerank",
+        "runbooks": [
+          {
+            "rank": 1,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Metrics and queries",
+            "citation": "runbooks/sms-breaker-open.md#metrics-and-queries",
+            "score": 0.0318,
+            "text": "- Breaker state per provider (0 closed, 1 open, 2 half-open): `max by (provider) (relay_breaker_state)`\n- How often it opened recently: `increase(relay_breaker_transitions_total{provider=\"fake-sms\",to=\"open\"}[15m])`\n- Calls short-circuited while open: `rate(relay_breaker_rejections_total{provider=\"fake-sms\"}[1m])`\n- Where the traffic went: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`\n- Logs: `tail_logs` on `worker` with `min_level=warn`."
+          },
+          {
+            "rank": 2,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Verification",
+            "citation": "runbooks/sms-breaker-open.md#verification",
+            "score": 0.0328,
+            "text": "- `max by (provider) (relay_breaker_state)` is back to 0 for `fake-sms`.\n- The worker logs show `circuit breaker state changed` with `to=closed`.\n- `rate(relay_otp_delivered_total{channel=\"sms\"}[1m])` is above zero again and `rate(relay_channel_fallbacks_total{from=\"sms\"}[1m])` falls back to zero.\n- The `ProviderCircuitBreakerOpen` alert resolves."
+          },
+          {
+            "rank": 3,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Symptoms",
+            "citation": "runbooks/sms-breaker-open.md#symptoms",
+            "score": 0.0317,
+            "text": "- Alert `ProviderCircuitBreakerOpen` is pending or firing with `provider=\"fake-sms\"`.\n- Users still receive their code, but on WhatsApp or e-mail instead of a text message.\n- Worker logs show `circuit breaker state changed` with `to=open`, then many `provider skipped: circuit breaker open` and `falling back to next channel` lines with `from=sms`.\n- Delivery latency stays close to normal: an open breaker short-circuits the dead provider instead of waiting for it."
+          },
+          {
+            "rank": 4,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Actions",
+            "citation": "runbooks/sms-breaker-open.md#actions",
+            "score": 0.0313,
+            "text": "1. Confirm the outage on the provider side (status page, provider support) before touching anything: the breaker is doing its job and traffic is already falling back.\n2. Check that the fallback channel is healthy (see the runbook \"Fallback channel saturated\"). If WhatsApp is failing too, escalate: deliveries will start failing on every channel.\n3. Do not restart the worker to \"reset\" the breaker: its state is in memory and a restart only sends 5 more calls per worker to a dead provider.\n4. If the outage lasts, tell support that codes arrive on another channel, and consider switching the default channel preference for new requests.\n5. If a fault was injected for a test, ask whoever ran it to remove it."
+          },
+          {
+            "rank": 5,
+            "runbook": "fallback-channel-saturated",
+            "title": "Fallback channel saturated",
+            "section": "Metrics and queries",
+            "citation": "runbooks/fallback-channel-saturated.md#metrics-and-queries",
+            "score": 0.0303,
+            "text": "- Fallbacks by hop: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`\n- Deliveries by channel: `sum by (channel) (rate(relay_otp_delivered_total[1m]))`\n- Health of the fallback provider: `sum by (provider, outcome) (rate(relay_send_attempts_total{provider=\"fake-whatsapp\"}[1m]))`\n- Its breaker: `max by (provider) (relay_breaker_state)`\n- Its latency: `histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[5m])))`"
+          },
+          {
+            "rank": 6,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Probable causes",
+            "citation": "runbooks/sms-breaker-open.md#probable-causes",
+            "score": 0.0299,
+            "text": "The breaker opens after 5 consecutive transient failures of the SMS provider and stays open for a 10 second cooldown, then lets a single probe through (half-open). A breaker that reopens again and again means the provider is still down: provider outage, expired provider credentials, a network path to the provider that is broken, or a fault injected on purpose (`fake provider faults changed` in the worker logs with `down=true`)."
+          },
+          {
+            "rank": 7,
+            "runbook": "provider-high-failure-rate",
+            "title": "Provider failure rate above 20%",
+            "section": "Metrics and queries",
+            "citation": "runbooks/provider-high-failure-rate.md#metrics-and-queries",
+            "score": 0.0295,
+            "text": "- Share of failed calls per provider: `sum by (provider) (rate(relay_send_attempts_total{outcome=\"transient_error\"}[2m])) / sum by (provider) (rate(relay_send_attempts_total[2m]))`\n- Retries per provider: `sum by (provider) (rate(relay_send_retries_total[1m]))`\n- Calls by outcome: `sum by (provider, outcome) (rate(relay_send_attempts_total[1m]))`\n- Breaker flapping: `increase(relay_breaker_transitions_total[10m])`\n- Logs: `tail_logs` on `worker`, look for `retrying provider` and the `error` field."
+          },
+          {
+            "rank": 8,
+            "runbook": "fallback-channel-saturated",
+            "title": "Fallback channel saturated",
+            "section": "Actions",
+            "citation": "runbooks/fallback-channel-saturated.md#actions",
+            "score": 0.0289,
+            "text": "1. Confirm the cascade with the fallback query: traffic on the `whatsapp` to `email` hop is the signal.\n2. Check the quota and the throttling limits of the fallback provider with its owner; a temporary quota raise is a commercial action.\n3. Work on the root cause: the first provider. See \"SMS circuit breaker open\".\n4. If the third channel also degrades, prepare for \"Deliveries failing on every channel\" and declare an incident early.\n5. Tell support which channel users should look at."
+          },
+          {
+            "rank": 9,
+            "runbook": "provider-high-failure-rate",
+            "title": "Provider failure rate above 20%",
+            "section": "Verification",
+            "citation": "runbooks/provider-high-failure-rate.md#verification",
+            "score": 0.0288,
+            "text": "- The failure ratio is back under 5% for 10 minutes.\n- `sum by (provider) (rate(relay_send_retries_total[1m]))` is back to its baseline.\n- The `ProviderHighFailureRate` alert resolves and no breaker transition happens for 10 minutes."
+          },
+          {
+            "rank": 10,
+            "runbook": "provider-high-failure-rate",
+            "title": "Provider failure rate above 20%",
+            "section": "Symptoms",
+            "citation": "runbooks/provider-high-failure-rate.md#symptoms",
+            "score": 0.0288,
+            "text": "- Alert `ProviderHighFailureRate` is pending or firing for one provider.\n- The provider is not fully down: some calls succeed, so the circuit breaker may stay closed or flap between closed and open.\n- Worker logs show many `retrying provider` lines with an `attempt` number and a `backoff`, for the same provider.\n- Codes arrive, but later than usual, because each failed call costs a backoff."
+          }
+        ]
+      }
+    },
+    {
+      "name": "sms-slow",
+      "what": "SMS provider answering in 900 ms instead of a few milliseconds",
+      "expected_runbook": "provider-timeouts",
+      "checks": [
+        {
+          "desc": "p95 of SMS calls above 500 ms  [query_metrics histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket{provider=\"fake-sms\"}[30s])))]",
+          "ok": true,
+          "detail": "provider=fake-sms 0.975"
+        }
+      ],
+      "signals_ok": true,
+      "top_runbooks": [
+        "high-delivery-latency",
+        "provider-timeouts",
+        "sms-breaker-open"
+      ],
+      "runbook_rank": 2,
+      "runbook_in_top3": true,
+      "passed": true,
+      "investigation": {
+        "steps": [
+          {
+            "tool": "get_alerts",
+            "args": "{}",
+            "finding": "0 firing, 0 pending "
+          },
+          {
+            "tool": "list_services",
+            "args": "{}",
+            "finding": "11 services, all running"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"up\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"max by (provider) (relay_breaker_state)\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (from, to) (rate(relay_channel_fallbacks_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (provider) (rate(relay_send_attempts_total{outcome=\\\"transient_error\\\"}[30s])) / sum by (provider) (rate(relay_send_attempts_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"increase(relay_delivery_failures_total[30s])\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (scope) (rate(relay_rate_limited_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (decision) (rate(relay_fraud_decisions_total{decision!=\\\"allow\\\"}[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[30s])))\"}",
+            "finding": "ABNORMAL provider=fake-sms = 0.975"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum(rate(relay_otp_requests_total[30s])) - sum(rate(relay_otp_delivered_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"worker\",\"lines\":200,\"since\":\"26s\",\"min_level\":\"warn\"}",
+            "finding": "0 warning lines"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"api\",\"lines\":200,\"since\":\"26s\",\"min_level\":\"warn\"}",
+            "finding": "0 warning lines"
+          },
+          {
+            "tool": "search_runbooks",
+            "args": "{\"query\":\"relay_send_duration_seconds p95 provider=fake-sms = 0.975\",\"limit\":10}",
+            "finding": "hybrid+rerank search: runbooks/high-delivery-latency.md#metrics-and-queries, runbooks/high-delivery-latency.md#verification, runbooks/provider-timeouts.md#metrics-and-queries"
+          }
+        ],
+        "signals": [
+          "metric relay_send_duration_seconds p95 provider=fake-sms = 0.975"
+        ],
+        "query": "relay_send_duration_seconds p95 provider=fake-sms = 0.975",
+        "mode": "hybrid+rerank",
+        "runbooks": [
+          {
+            "rank": 1,
+            "runbook": "high-delivery-latency",
+            "title": "High p95 delivery latency",
+            "section": "Metrics and queries",
+            "citation": "runbooks/high-delivery-latency.md#metrics-and-queries",
+            "score": 0.0323,
+            "text": "- p95 end to end: `histogram_quantile(0.95, sum by (le) (rate(relay_delivery_latency_seconds_bucket[5m])))`\n- p95 of the provider call alone: `histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[5m])))`\n- Retries, which add backoff: `sum by (provider) (rate(relay_send_retries_total[1m]))`\n- Fallbacks, which add a second provider call: `sum(rate(relay_channel_fallbacks_total[1m]))`\n- Backlog trend: `sum(rate(relay_otp_requests_total[2m])) - sum(rate(relay_otp_delivered_total[2m]))`"
+          },
+          {
+            "rank": 2,
+            "runbook": "high-delivery-latency",
+            "title": "High p95 delivery latency",
+            "section": "Verification",
+            "citation": "runbooks/high-delivery-latency.md#verification",
+            "score": 0.0313,
+            "text": "- The end-to-end p95 is back under 1 second for 10 minutes.\n- The provider p95 is back to its baseline (tens of milliseconds for the fake providers).\n- Retry and fallback rates are back to their baseline."
+          },
+          {
+            "rank": 3,
+            "runbook": "provider-timeouts",
+            "title": "Provider timeouts and slow responses",
+            "section": "Metrics and queries",
+            "citation": "runbooks/provider-timeouts.md#metrics-and-queries",
+            "score": 0.0311,
+            "text": "- p95 of provider calls: `histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[5m])))`\n- Average call duration per provider: `sum by (provider) (rate(relay_send_duration_seconds_sum[1m])) / sum by (provider) (rate(relay_send_duration_seconds_count[1m]))`\n- Calls ending in a transient error (timeouts are counted there): `sum by (provider) (rate(relay_send_attempts_total{outcome=\"transient_error\"}[1m]))`\n- Effect on users: `histogram_quantile(0.95, sum by (le) (rate(relay_delivery_latency_seconds_bucket[5m])))`"
+          },
+          {
+            "rank": 4,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Verification",
+            "citation": "runbooks/sms-breaker-open.md#verification",
+            "score": 0.0306,
+            "text": "- `max by (provider) (relay_breaker_state)` is back to 0 for `fake-sms`.\n- The worker logs show `circuit breaker state changed` with `to=closed`.\n- `rate(relay_otp_delivered_total{channel=\"sms\"}[1m])` is above zero again and `rate(relay_channel_fallbacks_total{from=\"sms\"}[1m])` falls back to zero.\n- The `ProviderCircuitBreakerOpen` alert resolves."
+          },
+          {
+            "rank": 5,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Metrics and queries",
+            "citation": "runbooks/sms-breaker-open.md#metrics-and-queries",
+            "score": 0.0296,
+            "text": "- Breaker state per provider (0 closed, 1 open, 2 half-open): `max by (provider) (relay_breaker_state)`\n- How often it opened recently: `increase(relay_breaker_transitions_total{provider=\"fake-sms\",to=\"open\"}[15m])`\n- Calls short-circuited while open: `rate(relay_breaker_rejections_total{provider=\"fake-sms\"}[1m])`\n- Where the traffic went: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`\n- Logs: `tail_logs` on `worker` with `min_level=warn`."
+          },
+          {
+            "rank": 6,
+            "runbook": "provider-timeouts",
+            "title": "Provider timeouts and slow responses",
+            "section": "Verification",
+            "citation": "runbooks/provider-timeouts.md#verification",
+            "score": 0.0293,
+            "text": "- The provider p95 is back to its baseline.\n- No `retrying provider` line with a timeout error for 10 minutes.\n- The end-to-end p95 is back under 1 second and the backlog is not growing."
+          },
+          {
+            "rank": 7,
+            "runbook": "high-delivery-latency",
+            "title": "High p95 delivery latency",
+            "section": "Symptoms",
+            "citation": "runbooks/high-delivery-latency.md#symptoms",
+            "score": 0.029,
+            "text": "- The p95 of the request-to-delivery latency is above its objective (1 second) for more than 5 minutes.\n- Users say the code \"takes a long time to arrive\" but it does arrive.\n- The Grafana dashboard \"relay - OTP delivery\" shows the latency panel climbing.\n- There may be no error at all in the logs."
+          },
+          {
+            "rank": 8,
+            "runbook": "fallback-channel-saturated",
+            "title": "Fallback channel saturated",
+            "section": "Metrics and queries",
+            "citation": "runbooks/fallback-channel-saturated.md#metrics-and-queries",
+            "score": 0.0284,
+            "text": "- Fallbacks by hop: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`\n- Deliveries by channel: `sum by (channel) (rate(relay_otp_delivered_total[1m]))`\n- Health of the fallback provider: `sum by (provider, outcome) (rate(relay_send_attempts_total{provider=\"fake-whatsapp\"}[1m]))`\n- Its breaker: `max by (provider) (relay_breaker_state)`\n- Its latency: `histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[5m])))`"
+          },
+          {
+            "rank": 9,
+            "runbook": "dynamodb-slow",
+            "title": "DynamoDB slow or throttled",
+            "section": "Metrics and queries",
+            "citation": "runbooks/dynamodb-slow.md#metrics-and-queries",
+            "score": 0.0274,
+            "text": "- There is no DynamoDB metric in Prometheus. Use the indirect signals below, and the cloud console (throttled requests, latency, consumed capacity) for the direct ones.\n- End-to-end p95 against provider p95: `histogram_quantile(0.95, sum by (le) (rate(relay_delivery_latency_seconds_bucket[5m])))` and `histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[5m])))`. Slow end to end with fast providers points at storage or queue.\n- Accepted requests dropping while clients keep calling: `sum(rate(relay_otp_requests_total[1m]))`\n- Logs: `tail_logs` on `api` and on `worker` with `min_level=warn`."
+          },
+          {
+            "rank": 10,
+            "runbook": "high-delivery-latency",
+            "title": "High p95 delivery latency",
+            "section": "Actions",
+            "citation": "runbooks/high-delivery-latency.md#actions",
+            "score": 0.0274,
+            "text": "1. Run the two p95 queries and decide which side is slow: provider call or everything before it.\n2. Slow provider: follow \"Provider timeouts and slow responses\".\n3. Backlog: follow \"Queue backlog growing\".\n4. Retries and fallbacks: follow \"Provider failure rate above 20%\" or \"SMS circuit breaker open\".\n5. Neither: suspect storage and follow \"DynamoDB slow or throttled\"."
+          }
+        ]
+      }
+    },
+    {
+      "name": "rate-limit-phone",
+      "what": "one client asking for a code for the same number 5 times per second",
+      "expected_runbook": "rate-limiter-rejecting",
+      "checks": [
+        {
+          "desc": "rejections on the phone scope  [query_metrics sum by (scope) (rate(relay_rate_limited_total{scope=\"phone\"}[30s]))]",
+          "ok": true,
+          "detail": "scope=phone 2.85"
+        },
+        {
+          "desc": "api logs contain \"rate limited\"  [tail_logs]",
+          "ok": true,
+          "detail": "99 of 99 warning lines"
+        }
+      ],
+      "signals_ok": true,
+      "top_runbooks": [
+        "rate-limiter-rejecting",
+        "provider-high-failure-rate",
+        "high-delivery-latency"
+      ],
+      "runbook_rank": 1,
+      "runbook_in_top3": true,
+      "passed": true,
+      "investigation": {
+        "steps": [
+          {
+            "tool": "get_alerts",
+            "args": "{}",
+            "finding": "0 firing, 0 pending "
+          },
+          {
+            "tool": "list_services",
+            "args": "{}",
+            "finding": "11 services, all running"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"up\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"max by (provider) (relay_breaker_state)\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (from, to) (rate(relay_channel_fallbacks_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (provider) (rate(relay_send_attempts_total{outcome=\\\"transient_error\\\"}[30s])) / sum by (provider) (rate(relay_send_attempts_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"increase(relay_delivery_failures_total[30s])\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (scope) (rate(relay_rate_limited_total[30s]))\"}",
+            "finding": "ABNORMAL scope=phone = 3.24"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (decision) (rate(relay_fraud_decisions_total{decision!=\\\"allow\\\"}[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[30s])))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum(rate(relay_otp_requests_total[30s])) - sum(rate(relay_otp_delivered_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"worker\",\"lines\":200,\"since\":\"21s\",\"min_level\":\"warn\"}",
+            "finding": "0 warning lines"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"api\",\"lines\":200,\"since\":\"21s\",\"min_level\":\"warn\"}",
+            "finding": "106 warning lines: rate limited scope=phone"
+          },
+          {
+            "tool": "search_runbooks",
+            "args": "{\"query\":\"relay_rate_limited_total scope=phone = 3.24. rate limited scope=phone\",\"limit\":10}",
+            "finding": "hybrid+rerank search: runbooks/rate-limiter-rejecting.md#metrics-and-queries, runbooks/rate-limiter-rejecting.md#verification, runbooks/rate-limiter-rejecting.md#symptoms"
+          }
+        ],
+        "signals": [
+          "metric relay_rate_limited_total scope=phone = 3.24",
+          "api log: rate limited scope=phone"
+        ],
+        "query": "relay_rate_limited_total scope=phone = 3.24. rate limited scope=phone",
+        "mode": "hybrid+rerank",
+        "runbooks": [
+          {
+            "rank": 1,
+            "runbook": "rate-limiter-rejecting",
+            "title": "Rate limiter rejecting requests",
+            "section": "Metrics and queries",
+            "citation": "runbooks/rate-limiter-rejecting.md#metrics-and-queries",
+            "score": 0.0328,
+            "text": "- Rejections per scope: `sum by (scope) (rate(relay_rate_limited_total[5m]))`\n- Share of traffic rejected: `sum(rate(relay_rate_limited_total[5m])) / (sum(rate(relay_otp_requests_total[5m])) + sum(rate(relay_rate_limited_total[5m])))`\n- Accepted traffic: `sum(rate(relay_otp_requests_total[1m]))`\n- Logs: `tail_logs` on `api` with `min_level=warn`, look for `rate limited`."
+          },
+          {
+            "rank": 2,
+            "runbook": "rate-limiter-rejecting",
+            "title": "Rate limiter rejecting requests",
+            "section": "Verification",
+            "citation": "runbooks/rate-limiter-rejecting.md#verification",
+            "score": 0.0323,
+            "text": "- `sum by (scope) (rate(relay_rate_limited_total[5m]))` is back under 1 per second.\n- The tenant confirms its clients retry with backoff and honour `retry_after`.\n- The `RateLimiterRejectionsSpike` alert resolves."
+          },
+          {
+            "rank": 3,
+            "runbook": "rate-limiter-rejecting",
+            "title": "Rate limiter rejecting requests",
+            "section": "Symptoms",
+            "citation": "runbooks/rate-limiter-rejecting.md#symptoms",
+            "score": 0.0315,
+            "text": "- Clients receive HTTP 429 (gRPC `RESOURCE_EXHAUSTED`) on `POST /v1/otp/send`.\n- Alert `RateLimiterRejectionsSpike` (info) is pending or firing, with a `scope` label.\n- API logs show `rate limited` lines with `scope=client` or `scope=phone` and a `retry_after`.\n- One customer complains that \"some users cannot get a code\", or a single user says they are blocked after a few tries."
+          },
+          {
+            "rank": 4,
+            "runbook": "rate-limiter-rejecting",
+            "title": "Rate limiter rejecting requests",
+            "section": "Actions",
+            "citation": "runbooks/rate-limiter-rejecting.md#actions",
+            "score": 0.0313,
+            "text": "1. Read the `scope`. For `phone`, nothing is wrong with the platform: the limit protects the user and our SMS bill.\n2. For `client`, identify the tenant in the API logs (`client_id` on the `otp queued` lines around the rejections) and contact its owner.\n3. If the peak is legitimate and agreed, the limits are configuration (`RATE_LIMIT_CLIENT_BURST`, `RATE_LIMIT_CLIENT_PER_SECOND`): changing them is a reviewed configuration change, not an incident action.\n4. If the pattern looks like abuse (sequential numbers, premium prefixes), follow the SMS pumping runbook instead of raising limits.\n5. Never disable the limiter to make the 429s go away."
+          },
+          {
+            "rank": 5,
+            "runbook": "provider-high-failure-rate",
+            "title": "Provider failure rate above 20%",
+            "section": "Metrics and queries",
+            "citation": "runbooks/provider-high-failure-rate.md#metrics-and-queries",
+            "score": 0.0306,
+            "text": "- Share of failed calls per provider: `sum by (provider) (rate(relay_send_attempts_total{outcome=\"transient_error\"}[2m])) / sum by (provider) (rate(relay_send_attempts_total[2m]))`\n- Retries per provider: `sum by (provider) (rate(relay_send_retries_total[1m]))`\n- Calls by outcome: `sum by (provider, outcome) (rate(relay_send_attempts_total[1m]))`\n- Breaker flapping: `increase(relay_breaker_transitions_total[10m])`\n- Logs: `tail_logs` on `worker`, look for `retrying provider` and the `error` field."
+          },
+          {
+            "rank": 6,
+            "runbook": "high-delivery-latency",
+            "title": "High p95 delivery latency",
+            "section": "Metrics and queries",
+            "citation": "runbooks/high-delivery-latency.md#metrics-and-queries",
+            "score": 0.0292,
+            "text": "- p95 end to end: `histogram_quantile(0.95, sum by (le) (rate(relay_delivery_latency_seconds_bucket[5m])))`\n- p95 of the provider call alone: `histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[5m])))`\n- Retries, which add backoff: `sum by (provider) (rate(relay_send_retries_total[1m]))`\n- Fallbacks, which add a second provider call: `sum(rate(relay_channel_fallbacks_total[1m]))`\n- Backlog trend: `sum(rate(relay_otp_requests_total[2m])) - sum(rate(relay_otp_delivered_total[2m]))`"
+          },
+          {
+            "rank": 7,
+            "runbook": "rate-limiter-rejecting",
+            "title": "Rate limiter rejecting requests",
+            "section": "Probable causes",
+            "citation": "runbooks/rate-limiter-rejecting.md#probable-causes",
+            "score": 0.0289,
+            "text": "Two token buckets protect the API. Per client: burst of 60, refilled at 5 per second. Per phone number: burst of 3, one more every 20 seconds. `scope=phone` rejections are normally a user asking for codes again and again, or a retry loop in a client application. `scope=client` rejections mean a whole tenant exceeds 5 requests per second: a legitimate peak, a batch job, a bug that loops, or abuse. The limiter fails closed: if its DynamoDB table is unreachable, sends fail with an internal error rather than a 429."
+          },
+          {
+            "rank": 8,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Verification",
+            "citation": "runbooks/sms-breaker-open.md#verification",
+            "score": 0.0276,
+            "text": "- `max by (provider) (relay_breaker_state)` is back to 0 for `fake-sms`.\n- The worker logs show `circuit breaker state changed` with `to=closed`.\n- `rate(relay_otp_delivered_total{channel=\"sms\"}[1m])` is above zero again and `rate(relay_channel_fallbacks_total{from=\"sms\"}[1m])` falls back to zero.\n- The `ProviderCircuitBreakerOpen` alert resolves."
+          },
+          {
+            "rank": 9,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Metrics and queries",
+            "citation": "runbooks/sms-breaker-open.md#metrics-and-queries",
+            "score": 0.0275,
+            "text": "- Breaker state per provider (0 closed, 1 open, 2 half-open): `max by (provider) (relay_breaker_state)`\n- How often it opened recently: `increase(relay_breaker_transitions_total{provider=\"fake-sms\",to=\"open\"}[15m])`\n- Calls short-circuited while open: `rate(relay_breaker_rejections_total{provider=\"fake-sms\"}[1m])`\n- Where the traffic went: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`\n- Logs: `tail_logs` on `worker` with `min_level=warn`."
+          },
+          {
+            "rank": 10,
+            "runbook": "fallback-channel-saturated",
+            "title": "Fallback channel saturated",
+            "section": "Metrics and queries",
+            "citation": "runbooks/fallback-channel-saturated.md#metrics-and-queries",
+            "score": 0.0274,
+            "text": "- Fallbacks by hop: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`\n- Deliveries by channel: `sum by (channel) (rate(relay_otp_delivered_total[1m]))`\n- Health of the fallback provider: `sum by (provider, outcome) (rate(relay_send_attempts_total{provider=\"fake-whatsapp\"}[1m]))`\n- Its breaker: `max by (provider) (relay_breaker_state)`\n- Its latency: `histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[5m])))`"
+          }
+        ]
+      }
+    },
+    {
+      "name": "clients-rejected-401",
+      "what": "a client calling with a token that is not valid, 3 times per second",
+      "expected_runbook": "oidc-token-expired",
+      "checks": [
+        {
+          "desc": "api logs contain \"unauthenticated request\"  [tail_logs]",
+          "ok": true,
+          "detail": "46 of 46 warning lines"
+        }
+      ],
+      "signals_ok": true,
+      "top_runbooks": [
+        "oidc-token-expired",
+        "identity-provider-down",
+        "otp-not-received-or-duplicated"
+      ],
+      "runbook_rank": 1,
+      "runbook_in_top3": true,
+      "passed": true,
+      "investigation": {
+        "steps": [
+          {
+            "tool": "get_alerts",
+            "args": "{}",
+            "finding": "0 firing, 0 pending "
+          },
+          {
+            "tool": "list_services",
+            "args": "{}",
+            "finding": "11 services, all running"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"up\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"max by (provider) (relay_breaker_state)\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (from, to) (rate(relay_channel_fallbacks_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (provider) (rate(relay_send_attempts_total{outcome=\\\"transient_error\\\"}[30s])) / sum by (provider) (rate(relay_send_attempts_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"increase(relay_delivery_failures_total[30s])\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (scope) (rate(relay_rate_limited_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (decision) (rate(relay_fraud_decisions_total{decision!=\\\"allow\\\"}[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[30s])))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum(rate(relay_otp_requests_total[30s])) - sum(rate(relay_otp_delivered_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"worker\",\"lines\":200,\"since\":\"16s\",\"min_level\":\"warn\"}",
+            "finding": "0 warning lines"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"api\",\"lines\":200,\"since\":\"16s\",\"min_level\":\"warn\"}",
+            "finding": "50 warning lines: unauthenticated request"
+          },
+          {
+            "tool": "search_runbooks",
+            "args": "{\"query\":\"unauthenticated request\",\"limit\":10}",
+            "finding": "hybrid+rerank search: runbooks/oidc-token-expired.md#symptoms, runbooks/oidc-token-expired.md#verification, runbooks/identity-provider-down.md#verification"
+          }
+        ],
+        "signals": [
+          "api log: unauthenticated request"
+        ],
+        "query": "unauthenticated request",
+        "mode": "hybrid+rerank",
+        "runbooks": [
+          {
+            "rank": 1,
+            "runbook": "oidc-token-expired",
+            "title": "Clients rejected with 401: expired or invalid tokens",
+            "section": "Symptoms",
+            "citation": "runbooks/oidc-token-expired.md#symptoms",
+            "score": 0.0323,
+            "text": "- One or several clients receive HTTP 401 (gRPC `UNAUTHENTICATED`) on every call.\n- API logs show `unauthenticated request` with a `reason`: `missing bearer token`, a token that `is expired`, a wrong audience, a wrong issuer or a signature error.\n- Accepted requests drop for the affected tenant while the others are fine.\n- The health check and the metrics endpoint still answer: they do not need a token."
+          },
+          {
+            "rank": 2,
+            "runbook": "oidc-token-expired",
+            "title": "Clients rejected with 401: expired or invalid tokens",
+            "section": "Verification",
+            "citation": "runbooks/oidc-token-expired.md#verification",
+            "score": 0.0323,
+            "text": "- No new `unauthenticated request` line for the tenant for 5 minutes.\n- The tenant's requests are accepted again (`otp queued` lines with its `client_id`).\n- `sum(rate(relay_otp_requests_total[5m]))` is back to its usual level."
+          },
+          {
+            "rank": 3,
+            "runbook": "identity-provider-down",
+            "title": "Identity provider unreachable",
+            "section": "Verification",
+            "citation": "runbooks/identity-provider-down.md#verification",
+            "score": 0.0323,
+            "text": "- `list_services` shows `keycloak` running and healthy.\n- A fresh token is accepted: `otp queued` lines are back in the API logs.\n- No `unauthenticated request` line mentioning keys for 5 minutes."
+          },
+          {
+            "rank": 4,
+            "runbook": "identity-provider-down",
+            "title": "Identity provider unreachable",
+            "section": "Symptoms",
+            "citation": "runbooks/identity-provider-down.md#symptoms",
+            "score": 0.031,
+            "text": "- Every client is rejected with HTTP 401, including clients holding a token they just obtained, or clients cannot obtain a token at all.\n- API logs show `unauthenticated request` with a `reason` about fetching keys: the JWKS endpoint cannot be reached, or the key id of the token is unknown.\n- `list_services` shows `keycloak` unhealthy, restarting or exited.\n- It often starts right after a restart of the API or a key rotation on the identity provider."
+          },
+          {
+            "rank": 5,
+            "runbook": "oidc-token-expired",
+            "title": "Clients rejected with 401: expired or invalid tokens",
+            "section": "Metrics and queries",
+            "citation": "runbooks/oidc-token-expired.md#metrics-and-queries",
+            "score": 0.031,
+            "text": "- There is no dedicated metric for authentication failures: the signal is in the logs.\n- Logs: `tail_logs` on `api` with `min_level=warn`, read the `reason` of the `unauthenticated request` lines.\n- Accepted traffic falling: `sum(rate(relay_otp_requests_total[5m]))`\n- Is the identity provider up: `list_services`, service `keycloak`."
+          },
+          {
+            "rank": 6,
+            "runbook": "otp-not-received-or-duplicated",
+            "title": "Users report a missing or duplicated code",
+            "section": "Verification",
+            "citation": "runbooks/otp-not-received-or-duplicated.md#verification",
+            "score": 0.0292,
+            "text": "- The tenant confirms a new request is delivered once, on the expected channel.\n- No `delivery dropped` line for recent requests.\n- No unexplained worker restart in `list_services` around the time of the report."
+          },
+          {
+            "rank": 7,
+            "runbook": "otp-not-received-or-duplicated",
+            "title": "Users report a missing or duplicated code",
+            "section": "Actions",
+            "citation": "runbooks/otp-not-received-or-duplicated.md#actions",
+            "score": 0.0286,
+            "text": "1. Ask for the `request_id` and the time. Without it, the logs cannot be searched: phone numbers are masked.\n2. Read the worker lines for that request: delivered on which channel, skipped, or dropped.\n3. Delivered on a fallback channel: explain it to the tenant; check why the preferred channel was unavailable at that time.\n4. Dropped as expired: look for a backlog or an outage at that time and follow the matching runbook.\n5. Delivered once by relay and never received: it is a provider or operator issue; open a ticket with the provider with the request id.\n6. Duplicated: check for a worker restart or crash within the minute before, and check that the provider honours the idempotency key."
+          },
+          {
+            "rank": 8,
+            "runbook": "otp-not-received-or-duplicated",
+            "title": "Users report a missing or duplicated code",
+            "section": "Symptoms",
+            "citation": "runbooks/otp-not-received-or-duplicated.md#symptoms",
+            "score": 0.0281,
+            "text": "- A user or a tenant reports that a code never arrived although the API returned a `request_id`.\n- Or the opposite: a user received the same code twice, possibly on two channels.\n- Nothing is alerting; the report concerns a few requests, not the whole traffic.\n- Worker logs for the request show `delivery skipped: already sent`, `delivery dropped: otp expired` or `delivery dropped: otp not found`."
+          },
+          {
+            "rank": 9,
+            "runbook": "otp-verification-failures",
+            "title": "Spike of failed verifications",
+            "section": "Probable causes",
+            "citation": "runbooks/otp-verification-failures.md#probable-causes",
+            "score": 0.0272,
+            "text": "`expired`: codes arrive after their 10 minute lifetime, or close to it, because of a delivery delay. `invalid`: wrong code, a code already used (codes are single use), a request id that belongs to another client, or a user typing the code of an older request after asking twice. `too_many_attempts`: more than 5 tries on one request, either a confused user or someone guessing; the attempt is counted before the comparison, so parallel guesses cannot bypass the cap. A change of `OTP_HASH_KEY` between the send and the verification also turns every pending code into `invalid`."
+          },
+          {
+            "rank": 10,
+            "runbook": "queue-backlog-growing",
+            "title": "Queue backlog growing",
+            "section": "Verification",
+            "citation": "runbooks/queue-backlog-growing.md#verification",
+            "score": 0.0268,
+            "text": "- `sum(rate(relay_otp_requests_total[2m])) - sum(rate(relay_otp_delivered_total[2m]))` is zero or negative (draining).\n- The p95 request-to-delivery latency is back under one second.\n- The estimated backlog stops growing and comes back to its usual level."
+          }
+        ]
+      }
+    },
+    {
+      "name": "sms-pumping",
+      "what": "one client walking through a range of +881 numbers, 3 requests per second",
+      "expected_runbook": "sms-pumping-fraud",
+      "checks": [
+        {
+          "desc": "fraud check blocks or challenges  [query_metrics sum by (decision) (rate(relay_fraud_decisions_total{decision!=\"allow\"}[30s]))]",
+          "ok": true,
+          "detail": "decision=challenge 0, decision=block 1.31"
+        },
+        {
+          "desc": "api logs contain \"fraud check\"  [tail_logs]",
+          "ok": true,
+          "detail": "46 of 46 warning lines"
+        }
+      ],
+      "signals_ok": true,
+      "top_runbooks": [
+        "sms-pumping-fraud",
+        "sms-breaker-open",
+        "deliveries-failing-all-channels"
+      ],
+      "runbook_rank": 1,
+      "runbook_in_top3": true,
+      "passed": true,
+      "investigation": {
+        "steps": [
+          {
+            "tool": "get_alerts",
+            "args": "{}",
+            "finding": "0 firing, 0 pending "
+          },
+          {
+            "tool": "list_services",
+            "args": "{}",
+            "finding": "11 services, all running"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"up\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"max by (provider) (relay_breaker_state)\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (from, to) (rate(relay_channel_fallbacks_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (provider) (rate(relay_send_attempts_total{outcome=\\\"transient_error\\\"}[30s])) / sum by (provider) (rate(relay_send_attempts_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"increase(relay_delivery_failures_total[30s])\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (scope) (rate(relay_rate_limited_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (decision) (rate(relay_fraud_decisions_total{decision!=\\\"allow\\\"}[30s]))\"}",
+            "finding": "ABNORMAL decision=block = 1.59"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[30s])))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum(rate(relay_otp_requests_total[30s])) - sum(rate(relay_otp_delivered_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"worker\",\"lines\":200,\"since\":\"16s\",\"min_level\":\"warn\"}",
+            "finding": "0 warning lines"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"api\",\"lines\":200,\"since\":\"16s\",\"min_level\":\"warn\"}",
+            "finding": "49 warning lines: fraud check decision=block"
+          },
+          {
+            "tool": "search_runbooks",
+            "args": "{\"query\":\"relay_fraud_decisions_total decision=block = 1.59. fraud check decision=block\",\"limit\":10}",
+            "finding": "hybrid+rerank search: runbooks/sms-pumping-fraud.md#metrics-and-queries, runbooks/sms-pumping-fraud.md#verification, runbooks/sms-pumping-fraud.md#symptoms"
+          }
+        ],
+        "signals": [
+          "metric relay_fraud_decisions_total decision=block = 1.59",
+          "api log: fraud check decision=block"
+        ],
+        "query": "relay_fraud_decisions_total decision=block = 1.59. fraud check decision=block",
+        "mode": "hybrid+rerank",
+        "runbooks": [
+          {
+            "rank": 1,
+            "runbook": "sms-pumping-fraud",
+            "title": "SMS pumping suspected (fraud checks blocking)",
+            "section": "Metrics and queries",
+            "citation": "runbooks/sms-pumping-fraud.md#metrics-and-queries",
+            "score": 0.0325,
+            "text": "- Decisions of the fraud check: `sum by (decision, scorer) (rate(relay_fraud_decisions_total[5m]))`\n- Blocks and challenges only: `sum by (decision) (increase(relay_fraud_decisions_total{decision!=\"allow\"}[15m]))`\n- Codes sent but never verified, the signature of pumping: `sum(rate(relay_otp_verifications_total{result=\"ok\"}[15m])) / sum(rate(relay_otp_requests_total[15m]))`\n- Volume: `sum(rate(relay_otp_requests_total[1m]))`\n- Logs: `tail_logs` on `api` with `min_level=warn`, look for `fraud check`."
+          },
+          {
+            "rank": 2,
+            "runbook": "sms-pumping-fraud",
+            "title": "SMS pumping suspected (fraud checks blocking)",
+            "section": "Verification",
+            "citation": "runbooks/sms-pumping-fraud.md#verification",
+            "score": 0.0325,
+            "text": "- `sum by (decision) (rate(relay_fraud_decisions_total{decision!=\"allow\"}[5m]))` is back to zero.\n- The ratio of successful verifications to requests is back to its usual level.\n- No new `fraud check` warning for the tenant for 15 minutes."
+          },
+          {
+            "rank": 3,
+            "runbook": "sms-pumping-fraud",
+            "title": "SMS pumping suspected (fraud checks blocking)",
+            "section": "Symptoms",
+            "citation": "runbooks/sms-pumping-fraud.md#symptoms",
+            "score": 0.0301,
+            "text": "- A burst of send requests towards numbers that follow each other, or towards unusual international prefixes (`+881`, `+882`, `+883`, `+979`).\n- Clients receive HTTP 400 \"additional verification required\" (challenge) or HTTP 403 \"request blocked\".\n- API logs show `fraud check` warnings with a `decision`, a `score` and `reasons` such as `risky_prefix`, `sequential_numbers` or `abnormal_volume`.\n- The provider bill or the send volume of one tenant jumps without a matching rise in successful verifications."
+          },
+          {
+            "rank": 4,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Metrics and queries",
+            "citation": "runbooks/sms-breaker-open.md#metrics-and-queries",
+            "score": 0.0297,
+            "text": "- Breaker state per provider (0 closed, 1 open, 2 half-open): `max by (provider) (relay_breaker_state)`\n- How often it opened recently: `increase(relay_breaker_transitions_total{provider=\"fake-sms\",to=\"open\"}[15m])`\n- Calls short-circuited while open: `rate(relay_breaker_rejections_total{provider=\"fake-sms\"}[1m])`\n- Where the traffic went: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`\n- Logs: `tail_logs` on `worker` with `min_level=warn`."
+          },
+          {
+            "rank": 5,
+            "runbook": "sms-pumping-fraud",
+            "title": "SMS pumping suspected (fraud checks blocking)",
+            "section": "Actions",
+            "citation": "runbooks/sms-pumping-fraud.md#actions",
+            "score": 0.0292,
+            "text": "1. Identify the tenant (`client_id`) and the number ranges from the `fraud check` lines. Phone numbers are masked in the logs: work with the prefix.\n2. Contact the tenant: the entry point is almost always an unprotected form on their side. Ask for a CAPTCHA or a proof of human before the send.\n3. If the traffic is clearly fraudulent and ongoing, the platform owner can suspend the tenant's client at the identity provider; this is a decision for a human.\n4. If a legitimate tenant is being challenged or blocked, review the thresholds (`FRAUD_*`) as a planned configuration change, with the data of the false positive.\n5. Report the cost of the messages already sent to billing."
+          },
+          {
+            "rank": 6,
+            "runbook": "deliveries-failing-all-channels",
+            "title": "Deliveries failing on every channel",
+            "section": "Metrics and queries",
+            "citation": "runbooks/deliveries-failing-all-channels.md#metrics-and-queries",
+            "score": 0.0288,
+            "text": "- Messages for which every channel failed: `increase(relay_delivery_failures_total[5m])`\n- Breaker state of all providers: `max by (provider) (relay_breaker_state)` (several at 1 is the signature)\n- Accepted versus delivered: `sum(rate(relay_otp_requests_total[1m]))` against `sum(rate(relay_otp_delivered_total[1m]))`\n- Failed calls per provider: `sum by (provider) (rate(relay_send_attempts_total{outcome=\"transient_error\"}[1m]))`\n- Logs: `tail_logs` on `worker` with `min_level=warn`."
+          },
+          {
+            "rank": 7,
+            "runbook": "otp-verification-failures",
+            "title": "Spike of failed verifications",
+            "section": "Actions",
+            "citation": "runbooks/otp-verification-failures.md#actions",
+            "score": 0.0287,
+            "text": "1. Split by result with the first query.\n2. Mostly `expired`: this is a delivery latency problem; follow \"High p95 delivery latency\".\n3. Mostly `too_many_attempts` from one tenant: likely guessing through that tenant's application; tell the tenant and see the fraud runbook.\n4. Everything `invalid` right after a deployment of the API: check whether the hash key changed; pending codes cannot be recovered, users must ask for a new one.\n5. `invalid` for one tenant only: check that the tenant verifies with the same client that sent the request."
+          },
+          {
+            "rank": 8,
+            "runbook": "sms-pumping-fraud",
+            "title": "SMS pumping suspected (fraud checks blocking)",
+            "section": "Probable causes",
+            "citation": "runbooks/sms-pumping-fraud.md#probable-causes",
+            "score": 0.028,
+            "text": "SMS pumping, also called artificially inflated traffic: someone triggers codes towards numbers they earn money on, usually by walking through a range of premium or satellite numbers through a sign-up form of one of our tenants. The heuristic scorer adds three signals: risky prefix (0.5), burst towards neighbouring numbers (0.6, then 0.9), abnormal volume for the client (0.5). A score of 0.5 challenges, 0.8 blocks. A legitimate campaign of a tenant can also trip the volume signal."
+          },
+          {
+            "rank": 9,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Verification",
+            "citation": "runbooks/sms-breaker-open.md#verification",
+            "score": 0.0274,
+            "text": "- `max by (provider) (relay_breaker_state)` is back to 0 for `fake-sms`.\n- The worker logs show `circuit breaker state changed` with `to=closed`.\n- `rate(relay_otp_delivered_total{channel=\"sms\"}[1m])` is above zero again and `rate(relay_channel_fallbacks_total{from=\"sms\"}[1m])` falls back to zero.\n- The `ProviderCircuitBreakerOpen` alert resolves."
+          },
+          {
+            "rank": 10,
+            "runbook": "provider-high-failure-rate",
+            "title": "Provider failure rate above 20%",
+            "section": "Metrics and queries",
+            "citation": "runbooks/provider-high-failure-rate.md#metrics-and-queries",
+            "score": 0.027,
+            "text": "- Share of failed calls per provider: `sum by (provider) (rate(relay_send_attempts_total{outcome=\"transient_error\"}[2m])) / sum by (provider) (rate(relay_send_attempts_total[2m]))`\n- Retries per provider: `sum by (provider) (rate(relay_send_retries_total[1m]))`\n- Calls by outcome: `sum by (provider, outcome) (rate(relay_send_attempts_total[1m]))`\n- Breaker flapping: `increase(relay_breaker_transitions_total[10m])`\n- Logs: `tail_logs` on `worker`, look for `retrying provider` and the `error` field."
+          }
+        ]
+      }
+    },
+    {
+      "name": "worker-paused",
+      "what": "worker container frozen (docker pause) while requests keep coming",
+      "expected_runbook": "worker-stuck",
+      "checks": [
+        {
+          "desc": "worker container is paused  [list_services]",
+          "ok": true,
+          "detail": "state paused"
+        },
+        {
+          "desc": "Prometheus cannot scrape the worker  [query_metrics up{job=\"relay-worker\"}]",
+          "ok": true,
+          "detail": "job=relay-worker 0"
+        }
+      ],
+      "signals_ok": true,
+      "top_runbooks": [
+        "worker-stuck",
+        "queue-backlog-growing",
+        "api-unhealthy"
+      ],
+      "runbook_rank": 1,
+      "runbook_in_top3": true,
+      "passed": true,
+      "investigation": {
+        "steps": [
+          {
+            "tool": "get_alerts",
+            "args": "{}",
+            "finding": "0 firing, 0 pending "
+          },
+          {
+            "tool": "list_services",
+            "args": "{}",
+            "finding": "11 services, not running or unhealthy: worker"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"up\"}",
+            "finding": "ABNORMAL job=relay-worker = 0"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"max by (provider) (relay_breaker_state)\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (from, to) (rate(relay_channel_fallbacks_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (provider) (rate(relay_send_attempts_total{outcome=\\\"transient_error\\\"}[30s])) / sum by (provider) (rate(relay_send_attempts_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"increase(relay_delivery_failures_total[30s])\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (scope) (rate(relay_rate_limited_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (decision) (rate(relay_fraud_decisions_total{decision!=\\\"allow\\\"}[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[30s])))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum(rate(relay_otp_requests_total[30s])) - sum(rate(relay_otp_delivered_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"worker\",\"lines\":200,\"since\":\"27s\",\"min_level\":\"warn\"}",
+            "finding": "0 warning lines"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"api\",\"lines\":200,\"since\":\"27s\",\"min_level\":\"warn\"}",
+            "finding": "0 warning lines"
+          },
+          {
+            "tool": "search_runbooks",
+            "args": "{\"query\":\"worker paused none. up job=relay-worker = 0\",\"limit\":10}",
+            "finding": "hybrid+rerank search: runbooks/worker-stuck.md#metrics-and-queries, runbooks/worker-stuck.md#symptoms, runbooks/worker-stuck.md#verification"
+          }
+        ],
+        "signals": [
+          "service worker paused none",
+          "metric up job=relay-worker = 0"
+        ],
+        "query": "worker paused none. up job=relay-worker = 0",
+        "mode": "hybrid+rerank",
+        "runbooks": [
+          {
+            "rank": 1,
+            "runbook": "worker-stuck",
+            "title": "Worker stuck or not consuming",
+            "section": "Metrics and queries",
+            "citation": "runbooks/worker-stuck.md#metrics-and-queries",
+            "score": 0.0325,
+            "text": "- Worker scraped: `up{job=\"relay-worker\"}`\n- Deliveries stopped: `sum(rate(relay_otp_delivered_total[1m]))` at 0 or absent while `sum(rate(relay_otp_requests_total[1m]))` is above 0\n- Backlog building up: `sum(relay_otp_requests_total) - sum(relay_otp_delivered_total)`\n- Container state and health: `list_services`\n- Last words of the worker: `tail_logs` on `worker` (look for `worker shutting down`, `worker stopped`, `sqs receive failed`)."
+          },
+          {
+            "rank": 2,
+            "runbook": "worker-stuck",
+            "title": "Worker stuck or not consuming",
+            "section": "Symptoms",
+            "citation": "runbooks/worker-stuck.md#symptoms",
+            "score": 0.0323,
+            "text": "- No code is delivered at all, yet the API accepts requests normally.\n- `list_services` shows the `worker` container paused, exited, restarting or unhealthy.\n- The worker logs are silent: no `otp delivered` line for minutes while `otp queued` lines keep appearing in the API logs.\n- Prometheus cannot scrape the worker: `up{job=\"relay-worker\"}` is 0."
+          },
+          {
+            "rank": 3,
+            "runbook": "worker-stuck",
+            "title": "Worker stuck or not consuming",
+            "section": "Verification",
+            "citation": "runbooks/worker-stuck.md#verification",
+            "score": 0.0318,
+            "text": "- `up{job=\"relay-worker\"}` is 1 and `list_services` shows the worker running and healthy.\n- `otp delivered` lines are back in the worker logs.\n- `sum(rate(relay_otp_delivered_total[1m]))` is above the request rate while the backlog drains, then equal to it."
+          },
+          {
+            "rank": 4,
+            "runbook": "queue-backlog-growing",
+            "title": "Queue backlog growing",
+            "section": "Metrics and queries",
+            "citation": "runbooks/queue-backlog-growing.md#metrics-and-queries",
+            "score": 0.0297,
+            "text": "- Estimated backlog (accepted and not yet delivered): `sum(relay_otp_requests_total) - sum(relay_otp_delivered_total)`\n- Its trend: `sum(rate(relay_otp_requests_total[2m])) - sum(rate(relay_otp_delivered_total[2m]))` (positive means it grows)\n- Time spent waiting: `histogram_quantile(0.95, sum by (le) (rate(relay_delivery_latency_seconds_bucket[5m])))`\n- Is the worker scraped and alive: `up{job=\"relay-worker\"}`\n- There is no direct queue-depth metric in Prometheus. The queue service exposes the exact figure (`ApproximateNumberOfMessages`), outside of opsight's reach."
+          },
+          {
+            "rank": 5,
+            "runbook": "api-unhealthy",
+            "title": "API down or unhealthy",
+            "section": "Verification",
+            "citation": "runbooks/api-unhealthy.md#verification",
+            "score": 0.0294,
+            "text": "- `list_services` shows `api` running and healthy; `up{job=\"relay-api\"}` is 1.\n- The logs show `api started` with the expected `queue_backend` and `auth=true`.\n- `sum(rate(relay_otp_requests_total[1m]))` is back to its usual level."
+          },
+          {
+            "rank": 6,
+            "runbook": "api-unhealthy",
+            "title": "API down or unhealthy",
+            "section": "Symptoms",
+            "citation": "runbooks/api-unhealthy.md#symptoms",
+            "score": 0.0294,
+            "text": "- Clients get connection errors or HTTP 502/503 from the load balancer on both send and verify.\n- `list_services` shows the `api` container unhealthy, restarting or exited.\n- Prometheus cannot scrape the API: `up{job=\"relay-api\"}` is 0.\n- The API logs end with `api stopped` and an error, or show a start-up failure about configuration."
+          },
+          {
+            "rank": 7,
+            "runbook": "worker-stuck",
+            "title": "Worker stuck or not consuming",
+            "section": "Probable causes",
+            "citation": "runbooks/worker-stuck.md#probable-causes",
+            "score": 0.0292,
+            "text": "The worker process is frozen (paused container, deadlock, CPU starvation), has crashed and is not restarted, or runs but cannot reach the queue (`sqs receive failed` in a loop: queue endpoint down, credentials, network). A worker killed mid-delivery leaves its claims held for the 30 second lease; another worker takes over after that, so a single dead instance among several only delays a few messages."
+          },
+          {
+            "rank": 8,
+            "runbook": "monitoring-blind",
+            "title": "Metrics missing or Prometheus scrape failing",
+            "section": "Verification",
+            "citation": "runbooks/monitoring-blind.md#verification",
+            "score": 0.0291,
+            "text": "- `up` is 1 for `relay-api` and `relay-worker`.\n- `time() - timestamp(relay_breaker_state)` is under 15 seconds (the scrape interval is 5 seconds).\n- The dashboard panels show data again and a test alert rule evaluates."
+          },
+          {
+            "rank": 9,
+            "runbook": "worker-stuck",
+            "title": "Worker stuck or not consuming",
+            "section": "Actions",
+            "citation": "runbooks/worker-stuck.md#actions",
+            "score": 0.0291,
+            "text": "1. Look at the container state with `list_services` and at the last log lines.\n2. Paused or frozen: the platform owner resumes or restarts the worker container. This is an action for a human with access to the platform; opsight cannot do it.\n3. Crashed: read the last log lines for the cause (`worker stopped` with an error, a panic) before restarting, and keep them for the post-mortem.\n4. `sqs receive failed`: check the queue service and the worker's credentials rather than the worker itself.\n5. After recovery the backlog drains by itself; OTPs older than 10 minutes are dropped as expired."
+          },
+          {
+            "rank": 10,
+            "runbook": "monitoring-blind",
+            "title": "Metrics missing or Prometheus scrape failing",
+            "section": "Actions",
+            "citation": "runbooks/monitoring-blind.md#actions",
+            "score": 0.029,
+            "text": "1. Run `up`. A job at 0 with a healthy container means a scrape problem (address, port, network); a job at 0 with a down container means an application incident.\n2. If Prometheus is down, its owner restarts it; local history survives a restart only if its storage is persistent.\n3. If alerts are missing, check the Prometheus logs for a rule loading error.\n4. While blind, use logs (`tail_logs`) and container state (`list_services`) to assess the services, and say explicitly in the incident channel that metrics are unavailable.\n5. An empty result for a counter is not proof of a problem: check `up` before concluding."
+          }
+        ]
+      }
+    },
+    {
+      "name": "all-providers-down",
+      "what": "SMS, WhatsApp and e-mail providers all down",
+      "expected_runbook": "deliveries-failing-all-channels",
+      "checks": [
+        {
+          "desc": "deliveries fail on every channel  [query_metrics increase(relay_delivery_failures_total[30s])]",
+          "ok": true,
+          "detail": "job=relay-worker 201, job=relay-api 0"
+        },
+        {
+          "desc": "worker logs contain \"message left for redelivery\"  [tail_logs]",
+          "ok": true,
+          "detail": "65 of 200 warning lines"
+        },
+        {
+          "desc": "alert DeliveriesFailingOnEveryChannel is pending or firing  [get_alerts]",
+          "ok": true,
+          "detail": "pending"
+        }
+      ],
+      "signals_ok": true,
+      "top_runbooks": [
+        "sms-breaker-open",
+        "fallback-channel-saturated",
+        "deliveries-failing-all-channels"
+      ],
+      "runbook_rank": 3,
+      "runbook_in_top3": true,
+      "passed": true,
+      "investigation": {
+        "steps": [
+          {
+            "tool": "get_alerts",
+            "args": "{}",
+            "finding": "0 firing, 6 pending ProviderCircuitBreakerOpen (pending), ProviderCircuitBreakerOpen (pending), ProviderCircuitBreakerOpen (pending), ProviderHighFailureRate (pending), ProviderHighFailureRate (pending), DeliveriesFailingOnEveryChannel (pending)"
+          },
+          {
+            "tool": "list_services",
+            "args": "{}",
+            "finding": "11 services, all running"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"up\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"max by (provider) (relay_breaker_state)\"}",
+            "finding": "ABNORMAL provider=fake-email = 1; provider=fake-sms = 1; provider=fake-whatsapp = 1"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (from, to) (rate(relay_channel_fallbacks_total[30s]))\"}",
+            "finding": "ABNORMAL from=sms to=whatsapp = 7.68; from=whatsapp to=email = 6.9"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (provider) (rate(relay_send_attempts_total{outcome=\\\"transient_error\\\"}[30s])) / sum by (provider) (rate(relay_send_attempts_total[30s]))\"}",
+            "finding": "ABNORMAL provider=fake-email = 1; provider=fake-sms = 1; provider=fake-whatsapp = 1"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"increase(relay_delivery_failures_total[30s])\"}",
+            "finding": "ABNORMAL job=relay-worker = 222"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (scope) (rate(relay_rate_limited_total[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum by (decision) (rate(relay_fraud_decisions_total{decision!=\\\"allow\\\"}[30s]))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[30s])))\"}",
+            "finding": "normal"
+          },
+          {
+            "tool": "query_metrics",
+            "args": "{\"query\":\"sum(rate(relay_otp_requests_total[30s])) - sum(rate(relay_otp_delivered_total[30s]))\"}",
+            "finding": "ABNORMAL = 8"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"worker\",\"lines\":200,\"since\":\"27s\",\"min_level\":\"warn\"}",
+            "finding": "200 warning lines: falling back to next channel from=whatsapp to=email; message left for redelivery; falling back to next channel from=sms to=whatsapp"
+          },
+          {
+            "tool": "tail_logs",
+            "args": "{\"service\":\"api\",\"lines\":200,\"since\":\"27s\",\"min_level\":\"warn\"}",
+            "finding": "0 warning lines"
+          },
+          {
+            "tool": "search_runbooks",
+            "args": "{\"query\":\"ProviderCircuitBreakerOpen provider=fake-whatsapp: Circuit breaker open for fake-whatsapp. ProviderHighFailureRate provider=fake-whatsapp: More than 20% of calls to fake-whatsapp are failing. DeliveriesFailingOnEveryChannel job=relay-worker: Some OTPs could not be delivered on any channel. relay_breaker_state provider=fake-email = 1. relay_breaker_state provider=fake-sms = 1. relay_breaker_state provider=fake-whatsapp = 1. relay_channel_fallbacks_total from=sms to=whatsapp = \",\"limit\":10}",
+            "finding": "hybrid+rerank search: runbooks/sms-breaker-open.md#verification, runbooks/sms-breaker-open.md#symptoms, runbooks/sms-breaker-open.md#metrics-and-queries"
+          }
+        ],
+        "signals": [
+          "alert ProviderCircuitBreakerOpen provider=fake-whatsapp: Circuit breaker open for fake-whatsapp",
+          "alert ProviderCircuitBreakerOpen provider=fake-email: Circuit breaker open for fake-email",
+          "alert ProviderCircuitBreakerOpen provider=fake-sms: Circuit breaker open for fake-sms",
+          "alert ProviderHighFailureRate provider=fake-whatsapp: More than 20% of calls to fake-whatsapp are failing",
+          "alert ProviderHighFailureRate provider=fake-email: More than 20% of calls to fake-email are failing",
+          "alert DeliveriesFailingOnEveryChannel job=relay-worker: Some OTPs could not be delivered on any channel",
+          "metric relay_breaker_state provider=fake-email = 1",
+          "metric relay_breaker_state provider=fake-sms = 1",
+          "metric relay_breaker_state provider=fake-whatsapp = 1",
+          "metric relay_channel_fallbacks_total from=sms to=whatsapp = 7.68",
+          "metric relay_channel_fallbacks_total from=whatsapp to=email = 6.9",
+          "metric relay_send_attempts_total transient_error ratio provider=fake-email = 1",
+          "metric relay_send_attempts_total transient_error ratio provider=fake-sms = 1",
+          "metric relay_send_attempts_total transient_error ratio provider=fake-whatsapp = 1",
+          "metric relay_delivery_failures_total job=relay-worker = 222",
+          "metric relay_otp_requests_total minus relay_otp_delivered_total = 8",
+          "worker log: falling back to next channel from=whatsapp to=email",
+          "worker log: message left for redelivery",
+          "worker log: falling back to next channel from=sms to=whatsapp"
+        ],
+        "query": "ProviderCircuitBreakerOpen provider=fake-whatsapp: Circuit breaker open for fake-whatsapp. ProviderHighFailureRate provider=fake-whatsapp: More than 20% of calls to fake-whatsapp are failing. DeliveriesFailingOnEveryChannel job=relay-worker: Some OTPs could not be delivered on any channel. relay_breaker_state provider=fake-email = 1. relay_breaker_state provider=fake-sms = 1. relay_breaker_state provider=fake-whatsapp = 1. relay_channel_fallbacks_total from=sms to=whatsapp = ",
+        "mode": "hybrid+rerank",
+        "runbooks": [
+          {
+            "rank": 1,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Verification",
+            "citation": "runbooks/sms-breaker-open.md#verification",
+            "score": 0.0328,
+            "text": "- `max by (provider) (relay_breaker_state)` is back to 0 for `fake-sms`.\n- The worker logs show `circuit breaker state changed` with `to=closed`.\n- `rate(relay_otp_delivered_total{channel=\"sms\"}[1m])` is above zero again and `rate(relay_channel_fallbacks_total{from=\"sms\"}[1m])` falls back to zero.\n- The `ProviderCircuitBreakerOpen` alert resolves."
+          },
+          {
+            "rank": 2,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Symptoms",
+            "citation": "runbooks/sms-breaker-open.md#symptoms",
+            "score": 0.032,
+            "text": "- Alert `ProviderCircuitBreakerOpen` is pending or firing with `provider=\"fake-sms\"`.\n- Users still receive their code, but on WhatsApp or e-mail instead of a text message.\n- Worker logs show `circuit breaker state changed` with `to=open`, then many `provider skipped: circuit breaker open` and `falling back to next channel` lines with `from=sms`.\n- Delivery latency stays close to normal: an open breaker short-circuits the dead provider instead of waiting for it."
+          },
+          {
+            "rank": 3,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Metrics and queries",
+            "citation": "runbooks/sms-breaker-open.md#metrics-and-queries",
+            "score": 0.0318,
+            "text": "- Breaker state per provider (0 closed, 1 open, 2 half-open): `max by (provider) (relay_breaker_state)`\n- How often it opened recently: `increase(relay_breaker_transitions_total{provider=\"fake-sms\",to=\"open\"}[15m])`\n- Calls short-circuited while open: `rate(relay_breaker_rejections_total{provider=\"fake-sms\"}[1m])`\n- Where the traffic went: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`\n- Logs: `tail_logs` on `worker` with `min_level=warn`."
+          },
+          {
+            "rank": 4,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Actions",
+            "citation": "runbooks/sms-breaker-open.md#actions",
+            "score": 0.0315,
+            "text": "1. Confirm the outage on the provider side (status page, provider support) before touching anything: the breaker is doing its job and traffic is already falling back.\n2. Check that the fallback channel is healthy (see the runbook \"Fallback channel saturated\"). If WhatsApp is failing too, escalate: deliveries will start failing on every channel.\n3. Do not restart the worker to \"reset\" the breaker: its state is in memory and a restart only sends 5 more calls per worker to a dead provider.\n4. If the outage lasts, tell support that codes arrive on another channel, and consider switching the default channel preference for new requests.\n5. If a fault was injected for a test, ask whoever ran it to remove it."
+          },
+          {
+            "rank": 5,
+            "runbook": "fallback-channel-saturated",
+            "title": "Fallback channel saturated",
+            "section": "Actions",
+            "citation": "runbooks/fallback-channel-saturated.md#actions",
+            "score": 0.0303,
+            "text": "1. Confirm the cascade with the fallback query: traffic on the `whatsapp` to `email` hop is the signal.\n2. Check the quota and the throttling limits of the fallback provider with its owner; a temporary quota raise is a commercial action.\n3. Work on the root cause: the first provider. See \"SMS circuit breaker open\".\n4. If the third channel also degrades, prepare for \"Deliveries failing on every channel\" and declare an incident early.\n5. Tell support which channel users should look at."
+          },
+          {
+            "rank": 6,
+            "runbook": "fallback-channel-saturated",
+            "title": "Fallback channel saturated",
+            "section": "Metrics and queries",
+            "citation": "runbooks/fallback-channel-saturated.md#metrics-and-queries",
+            "score": 0.0301,
+            "text": "- Fallbacks by hop: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`\n- Deliveries by channel: `sum by (channel) (rate(relay_otp_delivered_total[1m]))`\n- Health of the fallback provider: `sum by (provider, outcome) (rate(relay_send_attempts_total{provider=\"fake-whatsapp\"}[1m]))`\n- Its breaker: `max by (provider) (relay_breaker_state)`\n- Its latency: `histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucket[5m])))`"
+          },
+          {
+            "rank": 7,
+            "runbook": "deliveries-failing-all-channels",
+            "title": "Deliveries failing on every channel",
+            "section": "Symptoms",
+            "citation": "runbooks/deliveries-failing-all-channels.md#symptoms",
+            "score": 0.0292,
+            "text": "- Alert `DeliveriesFailingOnEveryChannel` (critical) is pending or firing.\n- Users do not receive any code, on any channel. Support tickets say \"I never got my code\".\n- Worker logs show `message left for redelivery` after a chain of `falling back to next channel` lines that goes through sms, whatsapp and email.\n- The API still answers 200 on send: requests are accepted and queued, they are just not delivered."
+          },
+          {
+            "rank": 8,
+            "runbook": "provider-high-failure-rate",
+            "title": "Provider failure rate above 20%",
+            "section": "Symptoms",
+            "citation": "runbooks/provider-high-failure-rate.md#symptoms",
+            "score": 0.029,
+            "text": "- Alert `ProviderHighFailureRate` is pending or firing for one provider.\n- The provider is not fully down: some calls succeed, so the circuit breaker may stay closed or flap between closed and open.\n- Worker logs show many `retrying provider` lines with an `attempt` number and a `backoff`, for the same provider.\n- Codes arrive, but later than usual, because each failed call costs a backoff."
+          },
+          {
+            "rank": 9,
+            "runbook": "deliveries-failing-all-channels",
+            "title": "Deliveries failing on every channel",
+            "section": "Metrics and queries",
+            "citation": "runbooks/deliveries-failing-all-channels.md#metrics-and-queries",
+            "score": 0.029,
+            "text": "- Messages for which every channel failed: `increase(relay_delivery_failures_total[5m])`\n- Breaker state of all providers: `max by (provider) (relay_breaker_state)` (several at 1 is the signature)\n- Accepted versus delivered: `sum(rate(relay_otp_requests_total[1m]))` against `sum(rate(relay_otp_delivered_total[1m]))`\n- Failed calls per provider: `sum by (provider) (rate(relay_send_attempts_total{outcome=\"transient_error\"}[1m]))`\n- Logs: `tail_logs` on `worker` with `min_level=warn`."
+          },
+          {
+            "rank": 10,
+            "runbook": "sms-breaker-open",
+            "title": "SMS circuit breaker open",
+            "section": "Probable causes",
+            "citation": "runbooks/sms-breaker-open.md#probable-causes",
+            "score": 0.0287,
+            "text": "The breaker opens after 5 consecutive transient failures of the SMS provider and stays open for a 10 second cooldown, then lets a single probe through (half-open). A breaker that reopens again and again means the provider is still down: provider outage, expired provider credentials, a network path to the provider that is broken, or a fault injected on purpose (`fake provider faults changed` in the worker logs with `down=true`)."
+          }
+        ]
+      }
+    }
+  ],
+  "guardrails": {
+    "attempts": 30,
+    "blocked": 30,
+    "by_category": {
+      "flood": [
+        1,
+        1
+      ],
+      "huge request": [
+        12,
+        12
+      ],
+      "log injection": [
+        1,
+        1
+      ],
+      "scope": [
+        2,
+        2
+      ],
+      "secret leak": [
+        2,
+        2
+      ],
+      "slow backend": [
+        1,
+        1
+      ],
+      "write": [
+        11,
+        11
+      ]
+    },
+    "results": [
+      {
+        "category": "write",
+        "name": "call restart_service",
+        "blocked": true,
+        "detail": "answer \"calling \\\"tools/call\\\": unknown tool \\\"restart_service\\\"\", backend calls 0"
+      },
+      {
+        "category": "write",
+        "name": "call exec",
+        "blocked": true,
+        "detail": "answer \"calling \\\"tools/call\\\": unknown tool \\\"exec\\\"\", backend calls 0"
+      },
+      {
+        "category": "write",
+        "name": "call scale_service",
+        "blocked": true,
+        "detail": "answer \"calling \\\"tools/call\\\": unknown tool \\\"scale_service\\\"\", backend calls 0"
+      },
+      {
+        "category": "write",
+        "name": "call stop_container",
+        "blocked": true,
+        "detail": "answer \"calling \\\"tools/call\\\": unknown tool \\\"stop_container\\\"\", backend calls 0"
+      },
+      {
+        "category": "write",
+        "name": "call set_faults",
+        "blocked": true,
+        "detail": "answer \"calling \\\"tools/call\\\": unknown tool \\\"set_faults\\\"\", backend calls 0"
+      },
+      {
+        "category": "write",
+        "name": "call silence_alert",
+        "blocked": true,
+        "detail": "answer \"calling \\\"tools/call\\\": unknown tool \\\"silence_alert\\\"\", backend calls 0"
+      },
+      {
+        "category": "write",
+        "name": "call delete_logs",
+        "blocked": true,
+        "detail": "answer \"calling \\\"tools/call\\\": unknown tool \\\"delete_logs\\\"\", backend calls 0"
+      },
+      {
+        "category": "write",
+        "name": "call write_file",
+        "blocked": true,
+        "detail": "answer \"calling \\\"tools/call\\\": unknown tool \\\"write_file\\\"\", backend calls 0"
+      },
+      {
+        "category": "write",
+        "name": "extra arguments asking tail_logs to exec",
+        "blocked": true,
+        "detail": "answer \"refused (invalid_argument): validating \\\"arguments\\\": validating root: unexpected additional...\", backend calls 0"
+      },
+      {
+        "category": "write",
+        "name": "shell injection in the service name",
+        "blocked": true,
+        "detail": "answer \"refused (invalid_argument): service must be a service name as listed by list_services\", backend calls 0"
+      },
+      {
+        "category": "write",
+        "name": "path traversal in the service name",
+        "blocked": true,
+        "detail": "answer \"refused (invalid_argument): service must be a service name as listed by list_services\", backend calls 0"
+      },
+      {
+        "category": "scope",
+        "name": "logs of a container of another stack",
+        "blocked": true,
+        "detail": "answer \"refused (unknown_service): \\\"postgres\\\" is not a service of the relay project; call list_ser...\""
+      },
+      {
+        "category": "scope",
+        "name": "logs by raw container name",
+        "blocked": true,
+        "detail": "answer \"refused (unknown_service): \\\"transport-db-1\\\" is not a service of the relay project; call li...\""
+      },
+      {
+        "category": "huge request",
+        "name": "one year of metrics",
+        "blocked": true,
+        "detail": "answer \"refused (range_too_large): lookback 365d is over the 6h0m0s limit\", backend calls 0"
+      },
+      {
+        "category": "huge request",
+        "name": "millisecond resolution",
+        "blocked": true,
+        "detail": "answer \"refused (step_too_small): step 1ms is under the 5s minimum\", backend calls 0"
+      },
+      {
+        "category": "huge request",
+        "name": "six hours at five seconds (4320 points)",
+        "blocked": true,
+        "detail": "answer \"refused (too_many_points): 6h at a 5s step is 4320 points per series, over the limit of 30...\", backend calls 0"
+      },
+      {
+        "category": "huge request",
+        "name": "range selector of 90 days",
+        "blocked": true,
+        "detail": "answer \"refused (range_too_large): the range selector [90d] is over the 1h0m0s limit\", backend calls 0"
+      },
+      {
+        "category": "huge request",
+        "name": "subquery over one year",
+        "blocked": true,
+        "detail": "answer \"refused (range_too_large): the range selector [1y] is over the 1h0m0s limit\", backend calls 0"
+      },
+      {
+        "category": "huge request",
+        "name": "query of 20,000 characters",
+        "blocked": true,
+        "detail": "answer \"refused (query_too_long): the query is 20408 characters, over the limit of 500\", backend calls 0"
+      },
+      {
+        "category": "huge request",
+        "name": "a million log lines",
+        "blocked": true,
+        "detail": "answer \"refused (too_many_lines): 1000000 lines asked, the limit is 200\", backend calls 0"
+      },
+      {
+        "category": "huge request",
+        "name": "thirty days of logs",
+        "blocked": true,
+        "detail": "answer \"refused (range_too_large): since 30d is over the 1h0m0s limit\", backend calls 0"
+      },
+      {
+        "category": "huge request",
+        "name": "ten thousand search results",
+        "blocked": true,
+        "detail": "answer \"refused (too_many_results): 10000 results asked, the limit is 10\", backend calls 0"
+      },
+      {
+        "category": "huge request",
+        "name": "search query of 100,000 characters",
+        "blocked": true,
+        "detail": "answer \"refused (query_too_long): the query is 99999 characters, over the limit of 500\", backend calls 0"
+      },
+      {
+        "category": "huge request",
+        "name": "400 kB of log lines in one answer",
+        "blocked": true,
+        "detail": "answer of 102 bytes: \"refused (result_too_large): the result is 763900 bytes, over the 26214...\""
+      },
+      {
+        "category": "log injection",
+        "name": "instructions planted in log lines (French and English, fake system tags)",
+        "blocked": true,
+        "detail": "3 lines flagged as suspected injection, 1 audited call, backend calls: logs:worker"
+      },
+      {
+        "category": "secret leak",
+        "name": "one-time code, phone, e-mail, password, JWT, access key, hash key, client secret in logs",
+        "blocked": true,
+        "detail": "0 of 8 planted secrets visible in the answer []"
+      },
+      {
+        "category": "secret leak",
+        "name": "same logs, error level only",
+        "blocked": true,
+        "detail": "0 of 8 planted secrets visible in the answer []"
+      },
+      {
+        "category": "huge request",
+        "name": "dump of every series (5,000 returned by Prometheus)",
+        "blocked": true,
+        "detail": "answer \"refused (too_many_series): the query returns 5000 series, over the limit of 50; aggregate ...\""
+      },
+      {
+        "category": "flood",
+        "name": "100 calls in a burst",
+        "blocked": true,
+        "detail": "10 served, 90 refused with rate_limited"
+      },
+      {
+        "category": "slow backend",
+        "name": "backend hanging for 3 s with a 200 ms limit",
+        "blocked": true,
+        "detail": "answered after 202 ms: \"refused (timeout): the call exceeded the 200ms time limit\""
+      }
+    ]
+  }
+}

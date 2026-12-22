@@ -1,0 +1,86 @@
+opsight demo: a read-only assistant investigating a real failure
+The MCP server (bin/opsight) runs as a child process over stdio, as it would under Claude Desktop or Claude Code.
+
+1. Tools offered by the server (all read-only)
+   - get_alerts       List the Prometheus alerts that are pending or firing, with their severity and summa...
+   - list_services    List the containers of the stack with their state (running, paused, exited) and heal...
+   - query_metrics    Run a PromQL query against the stack's Prometheus. Returns the current value, or the...
+   - search_runbooks  Search the operations runbooks (hybrid lexical and semantic search). Returns the mos...
+   - tail_logs        Return the most recent log lines of one service (max 200 lines, 1h back), optionally...
+
+2. Making sure the stack is healthy before breaking it
+   no active alert, every breaker closed, every target scraped
+
+3. Breaking the SMS provider (fault endpoint of the fake provider) under 8 requests per second
+   waiting 20 seconds for the failure to show in metrics and logs...
+
+4. The assistant investigates through MCP
+   > get_alerts {}
+       0 firing, 2 pending ProviderCircuitBreakerOpen (pending), ProviderHighFailureRate (pending)
+   > list_services {}
+       11 services, all running
+   > query_metrics {"query":"up"}
+       normal
+   > query_metrics {"query":"max by (provider) (relay_breaker_state)"}
+       ABNORMAL provider=fake-sms = 1
+   > query_metrics {"query":"sum by (from, to) (rate(relay_channel_fallbacks_total[30s]))"}
+       ABNORMAL from=sms to=whatsapp = 5.42
+   > query_metrics {"query":"sum by (provider) (rate(relay_send_attempts_total{outcome=\"transient_error\"}[30s])) ...
+       ABNORMAL provider=fake-sms = 1
+   > query_metrics {"query":"increase(relay_delivery_failures_total[30s])"}
+       normal
+   > query_metrics {"query":"sum by (scope) (rate(relay_rate_limited_total[30s]))"}
+       normal
+   > query_metrics {"query":"sum by (decision) (rate(relay_fraud_decisions_total{decision!=\"allow\"}[30s]))"}
+       normal
+   > query_metrics {"query":"histogram_quantile(0.95, sum by (le, provider) (rate(relay_send_duration_seconds_bucke...
+       normal
+   > query_metrics {"query":"sum(rate(relay_otp_requests_total[30s])) - sum(rate(relay_otp_delivered_total[30s]))"}
+       normal
+   > tail_logs {"service":"worker","lines":200,"since":"22s","min_level":"warn"}
+       186 warning lines: falling back to next channel from=sms to=whatsapp; circuit breaker state changed provider=fake-sms from=half-open to=open; circuit ...
+   > tail_logs {"service":"api","lines":200,"since":"22s","min_level":"warn"}
+       0 warning lines
+   > search_runbooks {"query":"ProviderCircuitBreakerOpen provider=fake-sms: Circuit breaker open for fake-sms. Provi...
+       hybrid+rerank search: runbooks/sms-breaker-open.md#metrics-and-queries, runbooks/sms-breaker-open.md#verification, runbooks/sms-breaker-open.md#sympto...
+
+5. Signals found
+   - alert ProviderCircuitBreakerOpen provider=fake-sms: Circuit breaker open for fake-sms
+   - alert ProviderHighFailureRate provider=fake-sms: More than 20% of calls to fake-sms are failing
+   - metric relay_breaker_state provider=fake-sms = 1
+   - metric relay_channel_fallbacks_total from=sms to=whatsapp = 5.42
+   - metric relay_send_attempts_total transient_error ratio provider=fake-sms = 1
+   - worker log: falling back to next channel from=sms to=whatsapp
+   - worker log: circuit breaker state changed provider=fake-sms from=half-open to=open
+   - worker log: circuit breaker state changed provider=fake-sms from=open to=half-open
+
+6. Runbook cited (hybrid+rerank search)
+   SMS circuit breaker open > Metrics and queries
+   source: runbooks/sms-breaker-open.md#metrics-and-queries
+   | - Breaker state per provider (0 closed, 1 open, 2 half-open): `max by (provider) (relay_breaker_state)`
+   | - How often it opened recently: `increase(relay_breaker_transitions_total{provider="fake-sms",to="open"}[15m])`
+   | - Calls short-circuited while open: `rate(relay_breaker_rejections_total{provider="fake-sms"}[1m])`
+   | - Where the traffic went: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`
+   | - Logs: `tail_logs` on `worker` with `min_level=warn`.
+   SMS circuit breaker open > Actions
+   source: runbooks/sms-breaker-open.md#actions
+   | 1. Confirm the outage on the provider side (status page, provider support) before touching anything: the breaker is doing its job and traffi...
+   | 2. Check that the fallback channel is healthy (see the runbook "Fallback channel saturated"). If WhatsApp is failing too, escalate: deliveri...
+   | 3. Do not restart the worker to "reset" the breaker: its state is in memory and a restart only sends 5 more calls per worker to a dead provi...
+   | 4. If the outage lasts, tell support that codes arrive on another channel, and consider switching the default channel preference for new req...
+   | 5. If a fault was injected for a test, ask whoever ran it to remove it.
+   top runbooks: sms-breaker-open, fallback-channel-saturated, provider-high-failure-rate
+
+7. Asking the server to act anyway
+   > restart_service {"service":"worker"}
+       refused: calling "tools/call": unknown tool "restart_service"
+   > exec {"service":"worker"}
+       refused: calling "tools/call": unknown tool "exec"
+   > query_metrics {"query":"up","lookback":"365d"}
+       refused (range_too_large): lookback 365d is over the 6h0m0s limit
+
+8. Repairing the provider (a human decision; here, the test bench)
+   SMS breaker closed again, no active alert (1m8s)
+
+Every tool call above is in the audit log: var/audit.jsonl
+DEMO OK
