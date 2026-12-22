@@ -1,0 +1,4 @@
+/bin/
+/var/
+*.cast.tmp
+.DS_Store
