@@ -188,3 +188,44 @@ func TestLoadRejectsAnEmptySet(t *testing.T) {
 		t.Error("an empty runbook set must be rejected")
 	}
 }
+
+func TestIntent(t *testing.T) {
+	for query, want := range map[string]string{
+		"Which query shows the breaker state?":         "Metrics and queries",
+		"How do I know the incident is over and fixed": "Verification",
+		"Should we restart the worker?":                "Actions",
+		"Why does the breaker stay closed?":            "Probable causes",
+		"Users get their code on WhatsApp":             "",
+	} {
+		if got := Intent(query); got != want {
+			t.Errorf("Intent(%q) = %q, want %q", query, got, want)
+		}
+	}
+}
+
+func TestRerankOnlyReordersTheHead(t *testing.T) {
+	var chunks []Chunk
+	for _, section := range []string{"Symptoms", "Metrics and queries", "Probable causes", "Actions", "Verification"} {
+		chunks = append(chunks, Chunk{Runbook: "queue", Title: "Queue backlog", Section: section, Text: "queue backlog " + section})
+	}
+	ix := NewIndex(chunks)
+	if err := ix.AttachEmbeddings(context.Background(), &fakeEmbedder{}, ""); err != nil {
+		t.Fatal(err)
+	}
+	plain, _ := ix.Search(context.Background(), "should we do something about the queue backlog", 5, ModeHybrid)
+	reranked, _ := ix.Search(context.Background(), "should we do something about the queue backlog", 5, ModeRerank)
+	if reranked[0].Section != "Actions" || reranked[0].Rank != 1 {
+		t.Errorf("the Actions passage must come first, got %+v", reranked[0])
+	}
+	var rest []string
+	for _, h := range plain {
+		if h.Section != "Actions" {
+			rest = append(rest, h.Section)
+		}
+	}
+	for i, h := range reranked[1:] {
+		if h.Section != rest[i] {
+			t.Errorf("order of the other passages changed: %v vs %+v", rest, reranked)
+		}
+	}
+}

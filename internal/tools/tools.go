@@ -397,7 +397,7 @@ type SearchRunbooksIn struct {
 
 // SearchRunbooksOut is the output of search_runbooks.
 type SearchRunbooksOut struct {
-	Mode     string    `json:"mode"` // hybrid, or bm25 when embeddings are unavailable
+	Mode     string    `json:"mode"` // hybrid+rerank, or bm25 when embeddings are unavailable
 	Degraded string    `json:"degraded,omitempty"`
 	Results  []rag.Hit `json:"results"`
 }
@@ -420,11 +420,11 @@ func (t *Tools) SearchRunbooks(ctx context.Context, in SearchRunbooksIn) (Search
 	if limit < 0 || limit > l.MaxSearchResults {
 		return SearchRunbooksOut{}, guard.Refuse("too_many_results", "%d results asked, the limit is %d", in.Limit, l.MaxSearchResults)
 	}
-	out := SearchRunbooksOut{Mode: string(rag.ModeHybrid)}
+	out := SearchRunbooksOut{Mode: string(rag.ModeRerank)}
 	var hits []rag.Hit
 	var err error
 	if t.Runbooks.HasEmbeddings() {
-		hits, err = t.Runbooks.Search(ctx, query, limit, rag.ModeHybrid)
+		hits, err = t.Runbooks.Search(ctx, query, limit, rag.ModeRerank)
 	} else {
 		err = rag.ErrNoEmbeddings
 	}

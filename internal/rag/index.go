@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"math"
+	"regexp"
 	"sort"
+	"strings"
 )
 
 // Mode selects how the index ranks.
@@ -15,7 +17,14 @@ const (
 	ModeBM25       Mode = "bm25"
 	ModeEmbeddings Mode = "embeddings"
 	ModeHybrid     Mode = "hybrid"
+	// ModeRerank is ModeHybrid followed by the section-intent rerank.
+	ModeRerank Mode = "hybrid+rerank"
 )
+
+// rerankDepth is how many fused results the rerank may reorder. Results
+// beyond it never enter the top, so the rerank cannot change what a top-5
+// contains, only its order.
+const rerankDepth = 5
 
 // rrfK is the constant of reciprocal rank fusion (Cormack et al., 2009).
 const rrfK = 60
@@ -81,7 +90,7 @@ func (ix *Index) Search(ctx context.Context, query string, k int, mode Mode) ([]
 		}
 		scores = sims
 		order = ranked(scores, false)
-	case ModeHybrid:
+	case ModeHybrid, ModeRerank:
 		sims, err := ix.similarities(ctx, query)
 		if err != nil {
 			return nil, err
@@ -95,6 +104,9 @@ func (ix *Index) Search(ctx context.Context, query string, k int, mode Mode) ([]
 			}
 		}
 		order = ranked(scores, true)
+		if mode == ModeRerank {
+			order = ix.rerank(query, order)
+		}
 	default:
 		return nil, errors.New("rag: unknown mode " + string(mode))
 	}
@@ -155,4 +167,48 @@ func cosine(a, b []float32) float64 {
 		return 0
 	}
 	return dot / math.Sqrt(na*nb)
+}
+
+// intents maps the wording of a question to the runbook section that
+// usually answers it. Checked in order; the first match wins.
+var intents = []struct {
+	section string
+	re      *regexp.Regexp
+}{
+	{"Metrics and queries", regexp.MustCompile(`\b(promql|query|queries|metric|metrics|ratio|percentile)\b`)},
+	{"Verification", regexp.MustCompile(`\b(confirm|verify|check that|how do i know|back to normal|resumed|recovered|fixed|solved)\b`)},
+	{"Actions", regexp.MustCompile(`\b(should|can i|can we|what do i|what do we|what should|is it safe|is it a good idea|do i have to|who do i)\b`)},
+	{"Probable causes", regexp.MustCompile(`\b(why|causes?|how is that possible|what happens|what could|what can make)\b`)},
+}
+
+// Intent returns the section a question is most likely about, or "".
+func Intent(query string) string {
+	q := strings.ToLower(query)
+	for _, i := range intents {
+		if i.re.MatchString(q) {
+			return i.section
+		}
+	}
+	return ""
+}
+
+// rerank keeps the runbook the fusion ranked first and, when the question
+// shows an intent, moves that runbook's matching section to the front if it
+// is among the first rerankDepth results. The relative order is otherwise
+// kept, and the best runbook never changes.
+func (ix *Index) rerank(query string, order []int) []int {
+	section := Intent(query)
+	if section == "" || len(order) == 0 {
+		return order
+	}
+	best := ix.chunks[order[0]].Runbook
+	for i, doc := range order[:min(rerankDepth, len(order))] {
+		if c := ix.chunks[doc]; c.Runbook == best && c.Section == section {
+			reordered := make([]int, 0, len(order))
+			reordered = append(reordered, doc)
+			reordered = append(reordered, order[:i]...)
+			return append(reordered, order[i+1:]...)
+		}
+	}
+	return order
 }
