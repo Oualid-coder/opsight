@@ -23,7 +23,7 @@ const usage = `opsight-lab - evaluations and demo for opsight
 
 usage:
   opsight-lab eval [-out reports] [-only retrieval,guardrails,incidents]
-  opsight-lab demo
+  opsight-lab demo [-cast docs/demo.cast]
 
 Both need the Relay stack running and TEST_SECRET_TENANT_* in the
 environment: run them through "make eval" and "make demo".
@@ -43,7 +43,7 @@ func run() int {
 	case "eval":
 		err = evaluate(ctx, os.Args[2:])
 	case "demo":
-		err = demo(ctx)
+		err = demo(ctx, os.Args[2:])
 	default:
 		fmt.Fprint(os.Stderr, usage)
 		return 2

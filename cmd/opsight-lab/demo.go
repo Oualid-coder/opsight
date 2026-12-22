@@ -2,7 +2,12 @@ package main
 
 import (
 	"context"
+	"encoding/json"
+	"flag"
 	"fmt"
+	"io"
+	"math"
+	"os"
 	"strings"
 	"time"
 
@@ -12,9 +17,35 @@ import (
 	"opsight/internal/tools"
 )
 
+// screen is where the demo is printed: the terminal, and the recording
+// when one is asked for.
+var screen io.Writer = os.Stdout
+
 func say(format string, args ...any) {
-	fmt.Printf(format+"\n", args...)
+	_, _ = fmt.Fprintf(screen, format+"\n", args...)
 	time.Sleep(350 * time.Millisecond) // readable when recorded
+}
+
+// cast records what is written to it as an asciicast v2 file, the format
+// played by "asciinema play". Writing it here avoids installing a recorder.
+type cast struct {
+	file  *os.File
+	start time.Time
+}
+
+func newCast(path string) (*cast, error) {
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600) //nolint:gosec // path given on the command line
+	if err != nil {
+		return nil, err
+	}
+	header := map[string]any{"version": 2, "width": 160, "height": 48, "title": "opsight demo", "env": map[string]string{"TERM": "xterm-256color"}}
+	c := &cast{file: f, start: time.Now()}
+	return c, json.NewEncoder(f).Encode(header)
+}
+
+func (c *cast) Write(p []byte) (int, error) {
+	event := []any{math.Round(time.Since(c.start).Seconds()*1000) / 1000, "o", strings.ReplaceAll(string(p), "\n", "\r\n")}
+	return len(p), json.NewEncoder(c.file).Encode(event)
 }
 
 func clip(s string, n int) string {
@@ -28,7 +59,18 @@ func clip(s string, n int) string {
 // demo breaks the SMS provider of the running stack and shows what a
 // scripted assistant finds through the MCP server: tools called, signals,
 // runbook cited. No language model is involved.
-func demo(ctx context.Context) error {
+func demo(ctx context.Context, args []string) error {
+	fs := flag.NewFlagSet("demo", flag.ExitOnError)
+	castPath := fs.String("cast", "", "also record the demo as an asciicast v2 file")
+	_ = fs.Parse(args)
+	if *castPath != "" {
+		recording, err := newCast(*castPath)
+		if err != nil {
+			return err
+		}
+		defer func() { _ = recording.file.Close() }()
+		screen = io.MultiWriter(os.Stdout, recording)
+	}
 	b, restore, err := bench(ctx)
 	if err != nil {
 		return err

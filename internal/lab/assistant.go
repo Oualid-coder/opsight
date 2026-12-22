@@ -135,9 +135,18 @@ func Investigate(ctx context.Context, s *Session, window time.Duration) (*Invest
 		return nil, err
 	}
 	var names []string
+	seenAlert := map[string]bool{}
 	for _, a := range alerts.Alerts {
 		names = append(names, a.Name+" ("+a.State+")")
-		note("alert ", strings.TrimSpace(a.Name+" "+labelText(a.Labels)+": "+a.Summary))
+		observed := strings.TrimSpace(a.Name + " " + labelText(a.Labels) + ": " + a.Summary)
+		if seenAlert[a.Name] {
+			// The same alert on another provider: shown as a signal, but
+			// said once in the runbook query, which is limited in length.
+			inv.Signals = append(inv.Signals, "alert "+observed)
+			continue
+		}
+		seenAlert[a.Name] = true
+		note("alert ", observed)
 	}
 	add("get_alerts", struct{}{}, fmt.Sprintf("%d firing, %d pending %s", alerts.Firing, alerts.Pending, strings.Join(names, ", ")))
 
@@ -198,7 +207,8 @@ func Investigate(ctx context.Context, s *Session, window time.Duration) (*Invest
 	if len(inv.Query) > 480 {
 		inv.Query = inv.Query[:480]
 	}
-	args := tools.SearchRunbooksIn{Query: inv.Query, Limit: 5}
+	// Ten passages, the tool's maximum: enough to name three distinct runbooks.
+	args := tools.SearchRunbooksIn{Query: inv.Query, Limit: 10}
 	var found tools.SearchRunbooksOut
 	if err := s.Call(ctx, "search_runbooks", args, &found); err != nil {
 		return nil, err
