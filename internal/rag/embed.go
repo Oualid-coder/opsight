@@ -54,7 +54,7 @@ func (o *Ollama) embed(ctx context.Context, prefix string, texts []string) ([][]
 	for i, t := range texts {
 		input[i] = prefix + t
 	}
-	body, err := json.Marshal(map[string]any{"model": o.Model, "input": input})
+	body, err := json.Marshal(map[string]any{"model": o.Model, "input": input, "keep_alive": "1h"})
 	if err != nil {
 		return nil, err
 	}

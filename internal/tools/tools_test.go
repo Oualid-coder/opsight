@@ -183,6 +183,38 @@ func TestTailLogsMasksAndTruncates(t *testing.T) {
 	}
 }
 
+// slowEmbedder answers documents at once and never answers a query.
+type slowEmbedder struct{}
+
+func (slowEmbedder) Name() string { return "slow" }
+func (slowEmbedder) EmbedDocuments(_ context.Context, texts []string) ([][]float32, error) {
+	out := make([][]float32, len(texts))
+	for i := range out {
+		out[i] = []float32{1, 0}
+	}
+	return out, nil
+}
+func (slowEmbedder) EmbedQuery(ctx context.Context, _ string) ([]float32, error) {
+	<-ctx.Done()
+	return nil, ctx.Err()
+}
+
+func TestSearchRunbooksDegradesWhenTheEmbeddingModelIsSlow(t *testing.T) {
+	tl := newTools(nil, nil)
+	if err := tl.Runbooks.(*rag.Index).AttachEmbeddings(context.Background(), slowEmbedder{}, ""); err != nil {
+		t.Fatal(err)
+	}
+	tl.Limits.EmbedTimeout = 50 * time.Millisecond
+	start := time.Now()
+	out, err := tl.SearchRunbooks(context.Background(), SearchRunbooksIn{Query: "breaker open"})
+	if err != nil || out.Mode != "bm25" || out.Degraded == "" || len(out.Results) == 0 {
+		t.Errorf("out = %+v, err = %v", out, err)
+	}
+	if elapsed := time.Since(start); elapsed > time.Second {
+		t.Errorf("the search waited %s for the embedding model", elapsed)
+	}
+}
+
 func TestSearchRunbooksFallsBackToLexicalSearch(t *testing.T) {
 	tl := newTools(nil, nil)
 	out, err := tl.SearchRunbooks(context.Background(), SearchRunbooksIn{Query: "breaker open"})

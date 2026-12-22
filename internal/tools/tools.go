@@ -424,13 +424,17 @@ func (t *Tools) SearchRunbooks(ctx context.Context, in SearchRunbooksIn) (Search
 	var hits []rag.Hit
 	var err error
 	if t.Runbooks.HasEmbeddings() {
-		hits, err = t.Runbooks.Search(ctx, query, limit, rag.ModeRerank)
+		// The embedding model gets a short budget of its own: a slow or
+		// missing model must degrade the search, not fail the call.
+		ectx, cancel := context.WithTimeout(ctx, l.EmbedTimeout)
+		hits, err = t.Runbooks.Search(ectx, query, limit, rag.ModeRerank)
+		cancel()
 	} else {
 		err = rag.ErrNoEmbeddings
 	}
 	if err != nil {
 		// The embedding model is optional: without it the search is lexical.
-		out.Mode, out.Degraded = string(rag.ModeBM25), "embeddings unavailable, lexical search only"
+		out.Mode, out.Degraded = string(rag.ModeBM25), "embeddings unavailable or too slow, lexical search only"
 		if hits, err = t.Runbooks.Search(ctx, query, limit, rag.ModeBM25); err != nil {
 			return out, err
 		}

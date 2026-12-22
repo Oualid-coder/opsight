@@ -28,8 +28,9 @@ type Limits struct {
 	MaxLogLineBytes int           // one log line
 	MaxLogBody      int64         // bytes read from the Docker log stream
 
-	MaxSearchQueryLen int // search_runbooks query length
-	MaxSearchResults  int // search_runbooks results
+	MaxSearchQueryLen int           // search_runbooks query length
+	MaxSearchResults  int           // search_runbooks results
+	EmbedTimeout      time.Duration // time given to the embedding model before falling back to lexical search
 }
 
 // DefaultLimits are the limits the server runs with.
@@ -55,6 +56,7 @@ func DefaultLimits() Limits {
 
 		MaxSearchQueryLen: 500,
 		MaxSearchResults:  10,
+		EmbedTimeout:      2 * time.Second,
 	}
 }
 
