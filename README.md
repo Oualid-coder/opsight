@@ -126,9 +126,12 @@ $ bin/opsight search "the SMS circuit breaker is open, what do I check?"
 `opsight ask "<question>"` prints the relevant passages with their sources. If
 `ANTHROPIC_API_KEY` is set, it instead asks a Claude model
 (`OPSIGHT_LLM_MODEL`, default `claude-opus-5-6`) to write a short answer from
-those passages only; an answer that does not cite a passage that was really
-sent is discarded and the passages are shown. The MCP server never calls a
-language model, and no test uses the network.
+those passages only. The call is one HTTPS POST written with `net/http` (no
+SDK): 20 s timeout, key read from the environment only and never logged, no
+redirect followed. The JSON response is validated before use: every citation
+must point at a passage that was really sent and quote text that is in it.
+On any error, timeout or invalid response the passages are shown instead. The
+MCP server never calls a language model, and no test uses the network.
 
 ## Evaluation results
 
@@ -387,7 +390,6 @@ invisible characters).
 | Go toolchain | 1.26.12 | BSD-3-Clause | build |
 | [modelcontextprotocol/go-sdk](https://github.com/modelcontextprotocol/go-sdk) | v1.9.1 | Apache-2.0 / MIT | MCP server and test clients |
 | [golang.org/x/time](https://pkg.go.dev/golang.org/x/time) | v0.15.0 | BSD-3-Clause | rate limiter |
-| [anthropics/anthropic-sdk-go](https://github.com/anthropics/anthropic-sdk-go) | v2.19.0 | Apache-2.0 | optional `opsight ask` only |
 | [ollama/ollama](https://github.com/ollama/ollama) (Docker image, pinned by digest) | 0.40.21 | MIT | serves the embedding model locally |
 | [nomic-embed-text](https://ollama.com/library/nomic-embed-text) (weights checked by SHA-256) | v1.5 | Apache-2.0 | embeddings |
 | golangci-lint | v2.15.0 | GPL-3.0 (tool, not linked) | lint |

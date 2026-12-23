@@ -190,7 +190,7 @@ func ask(ctx context.Context, args []string) error {
 	}
 	var generator answer.Generator
 	if answer.Enabled(os.Getenv) {
-		generator = answer.NewClaude(os.Getenv("OPSIGHT_LLM_MODEL"))
+		generator = answer.NewClaude(os.Getenv)
 	}
 	fmt.Print(respond(ctx, generator, question, hits))
 	return nil
