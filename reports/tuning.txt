@@ -1,0 +1,52 @@
+Rerank tuning on the 30 tuning questions (the 30 test questions are not read).
+
+Candidate phrase                tuning questions containing it / expecting the section   decision
+  Metrics and queries  "promql"               1 / 1   kept
+  Metrics and queries  "query"                2 / 2   kept
+  Metrics and queries  "queries"              0 / 0   dropped
+  Metrics and queries  "metric"               1 / 1   kept
+  Metrics and queries  "metrics"              0 / 0   dropped
+  Metrics and queries  "ratio"                0 / 0   dropped
+  Metrics and queries  "percentile"           0 / 0   dropped
+  Verification         "confirm"              0 / 0   dropped
+  Verification         "verify"               2 / 1   kept
+  Verification         "check that"           1 / 1   kept
+  Verification         "how do i know"        0 / 0   dropped
+  Verification         "back to normal"       0 / 0   dropped
+  Verification         "resumed"              0 / 0   dropped
+  Verification         "recovered"            0 / 0   dropped
+  Verification         "fixed"                1 / 1   kept
+  Verification         "solved"               0 / 0   dropped
+  Actions              "should"               3 / 2   kept
+  Actions              "can i"                0 / 0   dropped
+  Actions              "can we"               0 / 0   dropped
+  Actions              "what do i"            0 / 0   dropped
+  Actions              "what do we"           1 / 1   kept
+  Actions              "what should"          1 / 1   kept
+  Actions              "is it safe"           1 / 1   kept
+  Actions              "is it a good idea"    1 / 1   kept
+  Actions              "do i have to"         0 / 0   dropped
+  Actions              "who do i"             0 / 0   dropped
+  Probable causes      "why"                  3 / 2   kept
+  Probable causes      "cause"                0 / 0   dropped
+  Probable causes      "causes"               0 / 0   dropped
+  Probable causes      "how is that possible" 0 / 0   dropped
+  Probable causes      "what happens"         2 / 2   kept
+  Probable causes      "what could"           0 / 0   dropped
+  Probable causes      "what can make"        1 / 1   kept
+
+Rules derived:
+  Metrics and queries  promql, query, metric
+  Verification         verify, check that, fixed
+  Actions              should, what do we, what should, is it safe, is it a good idea
+  Probable causes      why, what happens, what can make
+  (identical to the rules compiled in internal/rag)
+
+Rerank depth   exact passage top-1 on the tuning questions
+  1              19/30
+  2              19/30
+  3              21/30
+  4              21/30
+  5              21/30
+
+Best depth: 3 (smallest among the best). Compiled in internal/rag: 3.

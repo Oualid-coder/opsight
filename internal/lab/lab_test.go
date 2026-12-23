@@ -2,6 +2,7 @@ package lab
 
 import (
 	"context"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -222,5 +223,56 @@ func TestReportStatesWhatWasMeasured(t *testing.T) {
 	}
 	if err := r.Write(t.TempDir()); err != nil {
 		t.Error(err)
+	}
+}
+
+// The split is the one the rule gives, and nothing is in both halves.
+func TestTheSplitIsFixedByTheRule(t *testing.T) {
+	questions, err := LoadQuestions(eval.Questions, index(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := SplitOf(questions)
+	if len(want) != len(questions) {
+		t.Fatalf("%d distinct question texts for %d questions: a duplicate would sit in both halves", len(want), len(questions))
+	}
+	for i, q := range questions {
+		if q.Split != want[q.Question] {
+			t.Errorf("question %d is marked %q, the rule says %q", i+1, q.Split, want[q.Question])
+		}
+	}
+	tune, test := Only(questions, SplitTune), Only(questions, SplitTest)
+	if len(tune) != 30 || len(test) != 30 {
+		t.Errorf("%d tuning and %d test questions, want 30 and 30", len(tune), len(test))
+	}
+	if _, err := LoadQuestions([]byte(`{"question":"q","runbook":"sms-breaker-open","section":"Symptoms"}`), index(t)); err == nil {
+		t.Error("a question without a split must be rejected")
+	}
+}
+
+// The rerank phrases compiled in the server are exactly the candidates the
+// tuning half supports: nothing was kept because it helps a test question.
+func TestTheRerankRulesComeFromTheTuningHalfOnly(t *testing.T) {
+	questions, err := LoadQuestions(eval.Questions, index(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules, decisions := DeriveIntents(Only(questions, SplitTune))
+	if !reflect.DeepEqual(rules, rag.IntentRules()) {
+		t.Errorf("rules in internal/rag:\n%v\nrules derived from the tuning half:\n%v", rag.IntentRules(), rules)
+	}
+	dropped := 0
+	for _, d := range decisions {
+		if !d.Kept {
+			dropped++
+		}
+	}
+	if dropped == 0 {
+		t.Error("no candidate was dropped: the derivation is not selecting anything")
+	}
+	// The same derivation on other questions gives other rules: the rules
+	// do depend on the half they are derived from.
+	if other, _ := DeriveIntents(Only(questions, SplitTest)); reflect.DeepEqual(other, rules) {
+		t.Error("the test half derives the same rules: the check proves nothing")
 	}
 }

@@ -14,7 +14,8 @@ import (
 type Report struct {
 	GeneratedAt time.Time        `json:"generated_at"`
 	Version     string           `json:"version"`
-	Retrieval   *RetrievalResult `json:"retrieval,omitempty"`
+	Retrieval   *RetrievalResult `json:"retrieval,omitempty"`      // the held-out test questions: the figures to quote
+	Tuning      *RetrievalResult `json:"retrieval_tune,omitempty"` // the tuning questions, shown for comparison only
 	Incidents   []IncidentResult `json:"incidents,omitempty"`
 	Guardrails  *GuardrailResult `json:"guardrails,omitempty"`
 	Notes       []string         `json:"notes,omitempty"`
@@ -54,27 +55,42 @@ func (r *Report) Markdown() string {
 		w("")
 		w("## 1. Runbook retrieval")
 		w("")
-		w("%d questions over %d passages (%d runbooks, one passage per section). Embedding model: `%s`.", rt.Questions, rt.Passages, rt.Runbooks, rt.Embedder)
-		w("\"Exact passage\" means the expected runbook and the expected section; \"runbook\" means the expected runbook, any section.")
+		w("The 60 questions are split in two fixed halves by a rule that only depends on their text (sorted by SHA-256, first 30 for tuning, last 30 for test). The rerank (its phrases and its depth) was chosen on the tuning half only. **The figures to quote are those of the test half**, which was never used to choose anything.")
 		w("")
-		w("| Ranking | Exact passage top-1 | Exact passage top-5 | MRR | Runbook top-1 | Runbook top-5 |")
-		w("| --- | --- | --- | --- | --- | --- |")
-		for _, s := range rt.Scores {
-			w("| %s | %s | %s | %.3f | %s | %s |", s.Mode, pct(s.SectionTop1, rt.Questions), pct(s.SectionTop5, rt.Questions), s.SectionMRR,
-				pct(s.RunbookTop1, rt.Questions), pct(s.RunbookTop5, rt.Questions))
-		}
-		if rt.Skipped != "" {
+		w("\"Exact passage\" means the expected runbook and the expected section; \"runbook\" means the expected runbook, any section. %d passages (%d runbooks, one passage per section). Embedding model: `%s`.", rt.Passages, rt.Runbooks, rt.Embedder)
+		table := func(rt *RetrievalResult) {
 			w("")
-			w("**%s**", rt.Skipped)
+			w("| Ranking | Exact passage top-1 | Exact passage top-5 | MRR | Runbook top-1 | Runbook top-5 |")
+			w("| --- | --- | --- | --- | --- | --- |")
+			for _, s := range rt.Scores {
+				w("| %s | %s | %s | %.3f | %s | %s |", s.Mode, pct(s.SectionTop1, rt.Questions), pct(s.SectionTop5, rt.Questions), s.SectionMRR,
+					pct(s.RunbookTop1, rt.Questions), pct(s.RunbookTop5, rt.Questions))
+			}
+			if rt.Skipped != "" {
+				w("")
+				w("**%s**", rt.Skipped)
+			}
 		}
 		w("")
-		w("Questions whose expected passage is not in the top 5:")
+		w("### Test half (%d questions, held out)", rt.Questions)
+		table(rt)
+		w("")
+		w("With %d questions, one question is %.1f points: differences of one or two questions between rankings are not significant.", rt.Questions, 100/float64(max(rt.Questions, 1)))
+		w("")
+		w("Test questions whose expected passage is not in the top 5:")
 		w("")
 		if len(rt.Misses) == 0 {
 			w("- none")
 		}
 		for _, m := range rt.Misses {
 			w("- [%s] \"%s\" expected `%s`, top result `%s`", m.Mode, m.Question, m.Expected, m.Got)
+		}
+		if tn := r.Tuning; tn != nil {
+			w("")
+			w("### Tuning half (%d questions, for comparison only)", tn.Questions)
+			w("")
+			w("The rerank was fitted on these questions, so its score here is optimistic by construction.")
+			table(tn)
 		}
 	}
 

@@ -15,6 +15,7 @@ type Question struct {
 	Question string `json:"question"`
 	Runbook  string `json:"runbook"`
 	Section  string `json:"section"`
+	Split    string `json:"split"` // tune or test, see tune.go
 }
 
 // LoadQuestions parses the JSON-lines data set and checks that every
@@ -36,6 +37,9 @@ func LoadQuestions(data []byte, ix *rag.Index) ([]Question, error) {
 		}
 		if !known[q.Runbook+"#"+q.Section] {
 			return nil, fmt.Errorf("question %d expects %s#%s, which is not in the runbooks", len(questions)+1, q.Runbook, q.Section)
+		}
+		if q.Split != SplitTune && q.Split != SplitTest {
+			return nil, fmt.Errorf("question %d has split %q, want tune or test", len(questions)+1, q.Split)
 		}
 		questions = append(questions, q)
 	}
@@ -64,6 +68,7 @@ type Miss struct {
 
 // RetrievalResult is the outcome of the retrieval evaluation.
 type RetrievalResult struct {
+	Split     string           `json:"split,omitempty"` // which half of the questions was scored
 	Questions int              `json:"questions"`
 	Passages  int              `json:"passages"`
 	Runbooks  int              `json:"runbooks"`

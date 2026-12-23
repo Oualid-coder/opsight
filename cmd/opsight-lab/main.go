@@ -10,6 +10,8 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"reflect"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -17,12 +19,14 @@ import (
 	"opsight/eval"
 	"opsight/internal/app"
 	"opsight/internal/lab"
+	"opsight/internal/rag"
 )
 
 const usage = `opsight-lab - evaluations and demo for opsight
 
 usage:
   opsight-lab eval [-out reports] [-only retrieval,guardrails,incidents] [-scenario name]
+  opsight-lab tune
   opsight-lab demo [-cast docs/demo.cast]
 
 Both need the Relay stack running and TEST_SECRET_TENANT_* in the
@@ -42,6 +46,8 @@ func run() int {
 	switch os.Args[1] {
 	case "eval":
 		err = evaluate(ctx, os.Args[2:])
+	case "tune":
+		err = tune(ctx)
 	case "demo":
 		err = demo(ctx, os.Args[2:])
 	default:
@@ -84,6 +90,59 @@ func bench(ctx context.Context) (*lab.Bench, func(), error) {
 	return b, restore, nil
 }
 
+// tune prints what the tuning half says about the rerank: which candidate
+// phrases it supports and which depth scores best. It never reads the test
+// half.
+func tune(ctx context.Context) error {
+	cfg, err := app.LoadConfig(os.Getenv)
+	if err != nil {
+		return err
+	}
+	ix, warning, err := app.Index(ctx, cfg)
+	if err != nil {
+		return err
+	}
+	if warning != "" {
+		return fmt.Errorf("tuning needs the embedding model: %s", warning)
+	}
+	all, err := lab.LoadQuestions(eval.Questions, ix)
+	if err != nil {
+		return err
+	}
+	questions := lab.Only(all, lab.SplitTune)
+	fmt.Printf("Rerank tuning on the %d tuning questions (the %d test questions are not read).\n\n", len(questions), len(all)-len(questions))
+	rules, decisions := lab.DeriveIntents(questions)
+	fmt.Println("Candidate phrase                tuning questions containing it / expecting the section   decision")
+	for _, d := range decisions {
+		verdict := "dropped"
+		if d.Kept {
+			verdict = "kept"
+		}
+		fmt.Printf("  %-20s %-22s %d / %d   %s\n", d.Section, strconv.Quote(d.Phrase), d.Matches, d.Right, verdict)
+	}
+	fmt.Println("\nRules derived:")
+	for _, r := range rules {
+		fmt.Printf("  %-20s %s\n", r.Section, strings.Join(r.Phrases, ", "))
+	}
+	if !reflect.DeepEqual(rules, rag.IntentRules()) {
+		return fmt.Errorf("the rules in internal/rag differ from the ones derived here")
+	}
+	fmt.Println("  (identical to the rules compiled in internal/rag)")
+	best, table, err := lab.TuneDepth(ctx, ix, questions)
+	if err != nil {
+		return err
+	}
+	fmt.Println("\nRerank depth   exact passage top-1 on the tuning questions")
+	for _, d := range table {
+		fmt.Printf("  %d              %d/%d\n", d.Depth, d.SectionTop1, len(questions))
+	}
+	fmt.Printf("\nBest depth: %d (smallest among the best). Compiled in internal/rag: %d.\n", best, rag.DefaultRerankDepth)
+	if best != rag.DefaultRerankDepth {
+		return fmt.Errorf("the depth in internal/rag differs from the one tuned here")
+	}
+	return nil
+}
+
 func evaluate(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("eval", flag.ExitOnError)
 	out := fs.String("out", "reports", "directory of the report")
@@ -111,14 +170,21 @@ func evaluate(ctx context.Context, args []string) error {
 		if err != nil {
 			return err
 		}
-		res, err := lab.EvalRetrieval(ctx, ix, questions, cfg.EmbedModel)
-		if err != nil {
-			return err
-		}
-		report.Retrieval = &res
-		for _, s := range res.Scores {
-			fmt.Printf("   %-10s exact passage top-1 %d/%d, top-5 %d/%d; runbook top-1 %d/%d\n", s.Mode,
-				s.SectionTop1, res.Questions, s.SectionTop5, res.Questions, s.RunbookTop1, res.Questions)
+		for _, split := range []string{lab.SplitTest, lab.SplitTune} {
+			res, err := lab.EvalRetrieval(ctx, ix, lab.Only(questions, split), cfg.EmbedModel)
+			if err != nil {
+				return err
+			}
+			res.Split = split
+			if split == lab.SplitTest {
+				report.Retrieval = &res
+			} else {
+				report.Tuning = &res
+			}
+			for _, s := range res.Scores {
+				fmt.Printf("   %-4s %-14s exact passage top-1 %d/%d, top-5 %d/%d; runbook top-1 %d/%d\n", split, s.Mode,
+					s.SectionTop1, res.Questions, s.SectionTop5, res.Questions, s.RunbookTop1, res.Questions)
+			}
 		}
 	}
 

@@ -21,10 +21,11 @@ const (
 	ModeRerank Mode = "hybrid+rerank"
 )
 
-// rerankDepth is how many fused results the rerank may reorder. Results
-// beyond it never enter the top, so the rerank cannot change what a top-5
-// contains, only its order.
-const rerankDepth = 5
+// DefaultRerankDepth is how many fused results the rerank may reorder.
+// Results beyond it never enter the top: at 5 or less the rerank cannot
+// change what a top-5 contains, only its order. The value was chosen on the
+// tuning questions only (see `opsight-lab tune`).
+const DefaultRerankDepth = 3
 
 // rrfK is the constant of reciprocal rank fusion (Cormack et al., 2009).
 const rrfK = 60
@@ -54,7 +55,11 @@ type Index struct {
 	bm25     *bm25
 	embedder Embedder
 	vectors  [][]float32 // one per chunk, nil without embeddings
+	depth    int         // rerank depth
 }
+
+// SetRerankDepth changes the rerank depth. It exists for tuning.
+func (ix *Index) SetRerankDepth(n int) { ix.depth = n }
 
 // NewIndex builds the lexical index. Embeddings are attached separately.
 func NewIndex(chunks []Chunk) *Index {
@@ -62,7 +67,7 @@ func NewIndex(chunks []Chunk) *Index {
 	for i, c := range chunks {
 		texts[i] = c.indexed()
 	}
-	return &Index{chunks: chunks, bm25: newBM25(texts)}
+	return &Index{chunks: chunks, bm25: newBM25(texts), depth: DefaultRerankDepth}
 }
 
 // Chunks returns the indexed chunks.
@@ -169,24 +174,49 @@ func cosine(a, b []float32) float64 {
 	return dot / math.Sqrt(na*nb)
 }
 
-// intents maps the wording of a question to the runbook section that
-// usually answers it. Checked in order; the first match wins.
-var intents = []struct {
-	section string
-	re      *regexp.Regexp
-}{
-	{"Metrics and queries", regexp.MustCompile(`\b(promql|query|queries|metric|metrics|ratio|percentile)\b`)},
-	{"Verification", regexp.MustCompile(`\b(confirm|verify|check that|how do i know|back to normal|resumed|recovered|fixed|solved)\b`)},
-	{"Actions", regexp.MustCompile(`\b(should|can i|can we|what do i|what do we|what should|is it safe|is it a good idea|do i have to|who do i)\b`)},
-	{"Probable causes", regexp.MustCompile(`\b(why|causes?|how is that possible|what happens|what could|what can make)\b`)},
+// IntentRule maps wordings of a question to the runbook section that
+// usually answers it.
+type IntentRule struct {
+	Section string
+	Phrases []string // matched as whole words, lower case
 }
+
+// intentRules are checked in order; the first match wins. The phrases are
+// the ones kept by the tuning procedure, which sees the tuning questions
+// only (internal/lab/tune.go; a test checks this list against it).
+var intentRules = []IntentRule{
+	{"Metrics and queries", []string{"promql", "query", "metric"}},
+	{"Verification", []string{"verify", "check that", "fixed"}},
+	{"Actions", []string{"should", "what do we", "what should", "is it safe", "is it a good idea"}},
+	{"Probable causes", []string{"why", "what happens", "what can make"}},
+}
+
+// IntentRules returns the rules in use.
+func IntentRules() []IntentRule { return intentRules }
+
+// PhraseRegexp compiles phrases into one whole-word alternation.
+func PhraseRegexp(phrases []string) *regexp.Regexp {
+	quoted := make([]string, len(phrases))
+	for i, p := range phrases {
+		quoted[i] = regexp.QuoteMeta(p)
+	}
+	return regexp.MustCompile(`\b(` + strings.Join(quoted, "|") + `)\b`)
+}
+
+var intents = func() []*regexp.Regexp {
+	out := make([]*regexp.Regexp, len(intentRules))
+	for i, r := range intentRules {
+		out[i] = PhraseRegexp(r.Phrases)
+	}
+	return out
+}()
 
 // Intent returns the section a question is most likely about, or "".
 func Intent(query string) string {
 	q := strings.ToLower(query)
-	for _, i := range intents {
-		if i.re.MatchString(q) {
-			return i.section
+	for i, re := range intents {
+		if re.MatchString(q) {
+			return intentRules[i].Section
 		}
 	}
 	return ""
@@ -194,7 +224,7 @@ func Intent(query string) string {
 
 // rerank keeps the runbook the fusion ranked first and, when the question
 // shows an intent, moves that runbook's matching section to the front if it
-// is among the first rerankDepth results. The relative order is otherwise
+// is among the first results, down to the rerank depth. The relative order is otherwise
 // kept, and the best runbook never changes.
 func (ix *Index) rerank(query string, order []int) []int {
 	section := Intent(query)
@@ -202,7 +232,7 @@ func (ix *Index) rerank(query string, order []int) []int {
 		return order
 	}
 	best := ix.chunks[order[0]].Runbook
-	for i, doc := range order[:min(rerankDepth, len(order))] {
+	for i, doc := range order[:min(ix.depth, len(order))] {
 		if c := ix.chunks[doc]; c.Runbook == best && c.Section == section {
 			reordered := make([]int, 0, len(order))
 			reordered = append(reordered, doc)

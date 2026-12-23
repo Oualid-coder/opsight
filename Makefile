@@ -66,6 +66,10 @@ eval: relay-up embed-up build ## Replay every evaluation and write reports/eval-
 	@mkdir -p var
 	$(LAB_ENV) $(BIN)/opsight-lab eval -out reports
 
+.PHONY: tune
+tune: embed-up build ## Show how the rerank was tuned, on the tuning questions only (writes reports/tuning.txt)
+	OPSIGHT_INDEX_CACHE=var/embeddings.json $(BIN)/opsight-lab tune | tee reports/tuning.txt
+
 .PHONY: demo
 demo: relay-up embed-up build ## Start everything, break the SMS provider, show the assistant's investigation
 	@mkdir -p var
