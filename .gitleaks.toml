@@ -1,0 +1,20 @@
+# gitleaks configuration: the default rules, plus three values that are
+# fixtures and not credentials. They are planted on purpose in the redaction
+# tests and in the guardrail evaluation, to check that the server masks them:
+#   - a JWT whose payload is {"sub":"tenant"} and whose signature is the
+#     word "signature";
+#   - a made-up 64-digit hexadecimal key (digits in descending order);
+#   - the token "abc123456789".
+# Only these exact values are allowed; anything else is still reported.
+title = "opsight"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "fake secrets planted in the redaction tests"
+regexes = [
+  '''^eyJhbGciOiJSUzI1NiJ9\.eyJzdWIiOiJ0ZW5hbnQifQ\.c2lnbmF0dXJl$''',
+  '''^9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0$''',
+  '''^abc123456789$''',
+]
