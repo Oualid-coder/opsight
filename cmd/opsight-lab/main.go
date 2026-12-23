@@ -22,7 +22,7 @@ import (
 const usage = `opsight-lab - evaluations and demo for opsight
 
 usage:
-  opsight-lab eval [-out reports] [-only retrieval,guardrails,incidents]
+  opsight-lab eval [-out reports] [-only retrieval,guardrails,incidents] [-scenario name]
   opsight-lab demo [-cast docs/demo.cast]
 
 Both need the Relay stack running and TEST_SECRET_TENANT_* in the
@@ -88,6 +88,7 @@ func evaluate(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("eval", flag.ExitOnError)
 	out := fs.String("out", "reports", "directory of the report")
 	only := fs.String("only", "retrieval,guardrails,incidents", "evaluations to run")
+	scenario := fs.String("scenario", "", "run this incident scenario alone (to debug one; the report is then partial)")
 	_ = fs.Parse(args)
 	want := func(name string) bool { return strings.Contains(","+*only+",", ","+name+",") }
 
@@ -144,6 +145,9 @@ func evaluate(ctx context.Context, args []string) error {
 		for _, sc := range lab.Scenarios() {
 			if ctx.Err() != nil {
 				break
+			}
+			if *scenario != "" && sc.Name != *scenario {
+				continue
 			}
 			waited, quiet := b.Quiet(ctx, 7*time.Minute)
 			if !quiet {

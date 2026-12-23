@@ -83,7 +83,7 @@ Two binaries are built:
 | `query_metrics` | Result of a PromQL query, instant or over a window (`lookback`, `step`) | query ≤ 500 characters, window ≤ 6 h, step ≥ 5 s, ≤ 300 points per series, ≤ 50 series, range selectors ≤ 1 h |
 | `get_alerts` | Alerts currently pending or firing | |
 | `list_services` | Containers of the observed Compose project: state, health, restarts | one Compose project only |
-| `tail_logs` | Last log lines of one service, redacted | ≤ 200 lines, ≤ 1 h back, lines cut at 2000 bytes |
+| `tail_logs` | Last log lines of one service, redacted, optionally filtered by minimum level and by an RE2 pattern | ≤ 200 lines returned, ≤ 5000 scanned when a filter is set, ≤ 1 h back, lines cut at 2000 bytes, pattern ≤ 200 characters and matched against the masked line |
 | `search_runbooks` | Runbook passages for a question, each with its citation (`runbooks/<name>.md#<section>`) | query ≤ 500 characters, ≤ 10 results |
 
 ## Guardrails

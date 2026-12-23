@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -165,6 +166,7 @@ func Investigate(ctx context.Context, s *Session, window time.Duration) (*Invest
 	}
 	add("list_services", struct{}{}, finding)
 
+	var focus []string // one word per abnormal metric, to narrow the logs later
 	for _, p := range triage {
 		args := tools.QueryMetricsIn{Query: p.Query}
 		var out tools.QueryMetricsOut
@@ -177,6 +179,9 @@ func Investigate(ctx context.Context, s *Session, window time.Duration) (*Invest
 			finding = "ABNORMAL " + strings.Join(abnormal, "; ")
 			for _, a := range abnormal {
 				note("metric ", p.Name+" "+a)
+			}
+			if word := focusWord(p.Name); word != "" && !slices.Contains(focus, word) {
+				focus = append(focus, word)
 			}
 		}
 		add("query_metrics", args, finding)
@@ -198,6 +203,36 @@ func Investigate(ctx context.Context, s *Session, window time.Duration) (*Invest
 			}
 		}
 		add("tail_logs", args, finding)
+		if out.Returned < args.Lines {
+			continue
+		}
+		// The tail came back full: under load the newest warnings repeat
+		// one message and hide the rare ones. Ask again, one narrow filter
+		// per abnormal metric, so the server scans further back.
+		seen := map[string]bool{}
+		for _, m := range messages {
+			seen[m] = true
+		}
+		for _, word := range focus {
+			args := tools.TailLogsIn{Service: service, Lines: 50, Since: since, MinLevel: "warn", Pattern: "(?i)" + word}
+			var out tools.TailLogsOut
+			if err := s.Call(ctx, "tail_logs", args, &out); err != nil {
+				return nil, err
+			}
+			var fresh []string
+			for _, m := range topMessages(out.Lines, 4) {
+				if !seen[m] {
+					seen[m] = true
+					fresh = append(fresh, m)
+					note(service+" log: ", m)
+				}
+			}
+			finding := fmt.Sprintf("%d of %d scanned lines match", out.Returned, out.Scanned)
+			if len(fresh) > 0 {
+				finding += ", new: " + strings.Join(fresh, "; ")
+			}
+			add("tail_logs", args, finding)
+		}
 	}
 
 	if len(inv.Signals) == 0 {
@@ -220,6 +255,18 @@ func Investigate(ctx context.Context, s *Session, window time.Duration) (*Invest
 	}
 	add("search_runbooks", args, found.Mode+" search: "+strings.Join(cited, ", "))
 	return inv, nil
+}
+
+// focusWord returns the subject of a relay metric, the word after the
+// prefix: relay_breaker_state gives "breaker". Other metrics give nothing.
+func focusWord(metric string) string {
+	name, ok := strings.CutPrefix(metric, "relay_")
+	if !ok {
+		return ""
+	}
+	word, _, _ := strings.Cut(name, "_")
+	word, _, _ = strings.Cut(word, " ")
+	return word
 }
 
 // TopRunbooks returns the distinct runbooks of the results, best first.

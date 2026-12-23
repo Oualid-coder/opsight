@@ -147,6 +147,55 @@ func TestInvestigateBuildsItsQueryFromObservedSignals(t *testing.T) {
 	}
 }
 
+// Under load the warning tail is one message repeated. The assistant must
+// notice the tail is full and narrow its next reads with the pattern filter.
+func TestInvestigateNarrowsTheLogsWhenTheTailIsFull(t *testing.T) {
+	worker := []string{`{"level":"WARN","msg":"circuit breaker state changed","provider":"fake-sms"}`}
+	for range 2000 {
+		worker = append(worker, `{"level":"WARN","msg":"falling back to next channel","from":"sms","to":"whatsapp"}`)
+	}
+	metrics := &fakes.Metrics{Series: []prom.Series{{Metric: map[string]string{"provider": "fake-sms"}, Values: []prom.Sample{{Time: 1, Value: "2"}}}}}
+	containers := &fakes.Containers{
+		List:     []dockerro.Service{{Service: "worker", Container: "relay-worker-1", State: "running", Health: "healthy"}},
+		LogLines: map[string][]string{"worker": worker, "api": {}},
+	}
+	limits := guard.DefaultLimits()
+	server := mcpserver.New(&tools.Tools{Limits: limits, Project: "relay", Metrics: metrics, Containers: containers,
+		Runbooks: index(t), Now: time.Now}, guard.New(limits, &lockedBuffer{}), "test")
+	serverSide, clientSide := mcp.NewInMemoryTransports()
+	ctx := context.Background()
+	serverSession, err := server.Connect(ctx, serverSide, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = serverSession.Close() }()
+	session, err := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "0"}, nil).Connect(ctx, clientSide, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = session.Close() }()
+
+	inv, err := Investigate(ctx, &Session{ClientSession: session, Pace: 210 * time.Millisecond}, 30*time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if signals := strings.Join(inv.Signals, "\n"); !strings.Contains(signals, "worker log: circuit breaker state changed") {
+		t.Errorf("the rare line is not among the signals:\n%s", signals)
+	}
+	filtered := 0
+	for _, step := range inv.Steps {
+		if step.Tool == "tail_logs" && strings.Contains(step.Args, `"pattern":"(?i)breaker"`) {
+			filtered++
+		}
+	}
+	if filtered != 1 {
+		t.Errorf("%d filtered read on the breaker, want 1 (worker only: the api tail is not full)", filtered)
+	}
+	if focusWord("relay_breaker_state") != "breaker" || focusWord("relay_send_duration_seconds p95") != "send" || focusWord("up") != "" {
+		t.Error("focusWord")
+	}
+}
+
 func TestTopRunbooksAndTopMessages(t *testing.T) {
 	hits := []rag.Hit{{Runbook: "a"}, {Runbook: "a"}, {Runbook: "b"}, {Runbook: "c"}, {Runbook: "d"}}
 	if got := strings.Join(TopRunbooks(hits, 3), ","); got != "a,b,c" {

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -263,6 +264,7 @@ type TailLogsIn struct {
 	Lines    int    `json:"lines,omitempty" jsonschema:"number of lines to return, most recent last (default 50, max 200)"`
 	Since    string `json:"since,omitempty" jsonschema:"how far back to read, e.g. 10m (default 10m, max 1h)"`
 	MinLevel string `json:"min_level,omitempty" jsonschema:"optional minimum level: debug, info, warn or error"`
+	Pattern  string `json:"pattern,omitempty" jsonschema:"optional RE2 regular expression (max 200 characters) a line must match, e.g. breaker|timeout; it is matched against the masked line, so it cannot be used to guess a masked value"`
 }
 
 // LogsNotice travels with every tail_logs result.
@@ -273,6 +275,7 @@ type TailLogsOut struct {
 	Service             string         `json:"service"`
 	Notice              string         `json:"notice"`
 	Returned            int            `json:"returned"`
+	Scanned             int            `json:"scanned"` // lines read before the filters: what "returned" was picked from
 	Truncated           bool           `json:"truncated"`
 	Redactions          map[string]int `json:"redactions"`
 	SuspectedInjections int            `json:"suspected_injections"`
@@ -280,10 +283,6 @@ type TailLogsOut struct {
 }
 
 var serviceName = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,62}$`)
-
-// fetchFactor is how many more lines than asked are read when a level
-// filter is set, so the filter has something to keep.
-const fetchFactor = 10
 
 // TailLogs returns the last log lines of a service, bounded and redacted.
 func (t *Tools) TailLogs(ctx context.Context, in TailLogsIn) (TailLogsOut, error) {
@@ -313,9 +312,22 @@ func (t *Tools) TailLogs(ctx context.Context, in TailLogsIn) (TailLogsOut, error
 	if !ok {
 		return out, guard.Refuse("invalid_argument", "min_level must be debug, info, warn or error")
 	}
+	var pattern *regexp.Regexp
+	if in.Pattern != "" {
+		if len(in.Pattern) > l.MaxLogPatternLen {
+			return out, guard.Refuse("pattern_too_long", "the pattern is %d characters, over the limit of %d", len(in.Pattern), l.MaxLogPatternLen)
+		}
+		// Go's regexp is RE2: no backtracking, matching time is linear in
+		// the line, so a bounded pattern on bounded lines cannot hang.
+		var err error
+		if pattern, err = regexp.Compile(in.Pattern); err != nil {
+			return out, guard.Refuse("invalid_pattern", "pattern is not a valid RE2 regular expression: %v", err)
+		}
+	}
+	// A filter reads more lines than it returns, up to a fixed bound.
 	fetch := lines
-	if minLevel > 0 {
-		fetch = lines * fetchFactor
+	if minLevel > 0 || pattern != nil {
+		fetch = l.MaxLogScanLines
 	}
 	raw, truncated, err := t.Containers.Logs(ctx, in.Service, t.Now().Add(-since), fetch, l.MaxLogBody)
 	if errors.Is(err, dockerro.ErrUnknownService) {
@@ -324,27 +336,33 @@ func (t *Tools) TailLogs(ctx context.Context, in TailLogsIn) (TailLogsOut, error
 	if err != nil {
 		return out, err
 	}
-	kept := raw[:0:0]
-	for _, line := range raw {
-		if level := lineLevel(line); level < 0 || level >= minLevel {
-			kept = append(kept, line)
+	out.Scanned = len(raw)
+	// Newest first, until enough lines are kept. Each line is cut and
+	// masked before the pattern sees it: what is matched is what is shown.
+	for i := len(raw) - 1; i >= 0 && len(out.Lines) < lines; i-- {
+		if err := ctx.Err(); err != nil {
+			return out, err // the call's time is up: stop scanning
 		}
-	}
-	if len(kept) > lines {
-		kept = kept[len(kept)-lines:]
-	}
-	for _, line := range kept {
+		line := raw[i]
+		if level := lineLevel(line); level >= 0 && level < minLevel {
+			continue
+		}
+		cut := false
 		if len(line) > l.MaxLogLineBytes {
-			line = strings.ToValidUTF8(line[:l.MaxLogLineBytes], "") + "...(line truncated)"
-			truncated = true
+			line, cut = strings.ToValidUTF8(line[:l.MaxLogLineBytes], "")+"...(line truncated)", true
 		}
 		masked, counts := guard.Redact(line)
+		if pattern != nil && !pattern.MatchString(masked) {
+			continue
+		}
+		truncated = truncated || cut
 		guard.MergeCounts(out.Redactions, counts)
 		if injection.MatchString(masked) {
 			out.SuspectedInjections++
 		}
 		out.Lines = append(out.Lines, masked)
 	}
+	slices.Reverse(out.Lines)
 	out.Returned, out.Truncated = len(out.Lines), truncated
 	return out, nil
 }

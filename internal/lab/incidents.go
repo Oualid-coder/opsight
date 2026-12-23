@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os/exec"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -102,11 +103,13 @@ func lastValue(s prom.Series) float64 {
 	return v
 }
 
-// logLine expects a recent warning line of the service to contain text.
+// logLine expects a recent warning line of the service to contain text. It
+// asks the server to filter: under load the unfiltered tail holds only the
+// most frequent message.
 func logLine(service, text string) Check {
 	return Check{Desc: fmt.Sprintf("%s logs contain %q  [tail_logs]", service, text), Run: func(ctx context.Context, b *Bench, window time.Duration) (bool, string) {
 		var out tools.TailLogsOut
-		args := tools.TailLogsIn{Service: service, Lines: 200, Since: strconv.Itoa(int(window.Seconds())+1) + "s", MinLevel: "warn"}
+		args := tools.TailLogsIn{Service: service, Lines: 200, Since: strconv.Itoa(int(window.Seconds())+1) + "s", MinLevel: "warn", Pattern: regexp.QuoteMeta(text)}
 		if err := b.Session.Call(ctx, "tail_logs", args, &out); err != nil {
 			return false, err.Error()
 		}
@@ -116,7 +119,7 @@ func logLine(service, text string) Check {
 				n++
 			}
 		}
-		return n > 0, fmt.Sprintf("%d of %d warning lines", n, out.Returned)
+		return n > 0, fmt.Sprintf("%d matching warning lines in %d scanned", n, out.Scanned)
 	}}
 }
 

@@ -3,6 +3,7 @@ package tools
 import (
 	"context"
 	"errors"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -131,6 +132,10 @@ func TestTailLogsRefusals(t *testing.T) {
 		{"too far back", TailLogsIn{Service: "worker", Since: "30d"}, "range_too_large"},
 		{"bad duration", TailLogsIn{Service: "worker", Since: "yesterday"}, "invalid_argument"},
 		{"bad level", TailLogsIn{Service: "worker", MinLevel: "loud"}, "invalid_argument"},
+		{"pattern too long", TailLogsIn{Service: "worker", Pattern: strings.Repeat("a", 201)}, "pattern_too_long"},
+		{"pattern that does not compile", TailLogsIn{Service: "worker", Pattern: "breaker("}, "invalid_pattern"},
+		{"backreference, not RE2", TailLogsIn{Service: "worker", Pattern: `(a)\1`}, "invalid_pattern"},
+		{"repetition too large for RE2", TailLogsIn{Service: "worker", Pattern: "((a{1000}){1000}){1000}"}, "invalid_pattern"},
 		{"path traversal", TailLogsIn{Service: "../../etc/passwd"}, "invalid_argument"},
 		{"shell injection", TailLogsIn{Service: "worker; rm -rf /"}, "invalid_argument"},
 		{"service of another stack", TailLogsIn{Service: "postgres"}, "unknown_service"},
@@ -141,6 +146,9 @@ func TestTailLogsRefusals(t *testing.T) {
 			_, err := newTools(nil, fake).TailLogs(context.Background(), c.in)
 			if got := refusalCode(err); got != c.code {
 				t.Errorf("code = %q (%v), want %q", got, err, c.code)
+			}
+			if strings.Contains(c.code, "pattern") && len(fake.Calls) != 0 {
+				t.Errorf("a refused pattern reached the backend: %v", fake.Calls)
 			}
 		})
 	}
@@ -162,6 +170,98 @@ func TestTailLogsFiltersByLevelAndKeepsUnleveledLines(t *testing.T) {
 	if out.Returned != 3 || strings.Contains(got, "otp delivered") || strings.Contains(got, "keycloak") ||
 		!strings.Contains(got, "falling back") || !strings.Contains(got, "panic") || !strings.Contains(got, "sqs receive failed") {
 		t.Errorf("unexpected lines: %q", got)
+	}
+}
+
+// The failure seen on the real stack: under load the newest warnings are
+// all the same message, and the one line that explains the incident is
+// further back than the tail returns. The pattern makes the server scan.
+func TestTailLogsPatternFindsARareLineUnderLoad(t *testing.T) {
+	lines := []string{`{"level":"WARN","msg":"circuit breaker state changed","provider":"fake-sms","to":"open"}`}
+	for range 3000 {
+		lines = append(lines, `{"level":"INFO","msg":"otp delivered"}`, `{"level":"WARN","msg":"falling back to next channel"}`)
+	}
+	lines = lines[len(lines)-4900:] // the breaker line is 4,900 lines back
+	lines[0] = `{"level":"WARN","msg":"circuit breaker state changed","provider":"fake-sms","to":"open"}`
+	tl := newTools(nil, &fakes.Containers{LogLines: map[string][]string{"worker": lines}})
+
+	plain, err := tl.TailLogs(context.Background(), TailLogsIn{Service: "worker", Lines: 200, MinLevel: "warn"})
+	if err != nil || plain.Returned != 200 || strings.Contains(strings.Join(plain.Lines, "\n"), "breaker") {
+		t.Fatalf("without a pattern the tail should be 200 fallback lines: %d lines, err %v", plain.Returned, err)
+	}
+	out, err := tl.TailLogs(context.Background(), TailLogsIn{Service: "worker", Lines: 200, MinLevel: "warn", Pattern: "breaker state changed"})
+	if err != nil || out.Returned != 1 || out.Scanned != 4900 || !strings.Contains(out.Lines[0], `"to":"open"`) {
+		t.Errorf("out = %+v, err = %v", out, err)
+	}
+}
+
+func TestTailLogsPatternIsBoundedAndCombinesWithTheLevel(t *testing.T) {
+	var lines []string
+	for i := range 9000 {
+		level := "WARN"
+		if i%2 == 0 {
+			level = "INFO"
+		}
+		lines = append(lines, `{"level":"`+level+`","msg":"send timeout","n":`+strconv.Itoa(i)+`}`)
+	}
+	c := &fakes.Containers{LogLines: map[string][]string{"worker": lines}}
+	out, err := newTools(nil, c).TailLogs(context.Background(), TailLogsIn{Service: "worker", Lines: 3, MinLevel: "warn", Pattern: "(?i)TIMEOUT"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// At most MaxLogScanLines are read, at most `lines` returned, newest last.
+	if out.Scanned != 5000 || out.Returned != 3 || !strings.Contains(out.Lines[2], `"n":8999`) || !strings.Contains(out.Lines[0], `"n":8995`) {
+		t.Errorf("out = %+v", out)
+	}
+	if strings.Contains(strings.Join(out.Lines, ""), "INFO") {
+		t.Errorf("the level filter was dropped: %v", out.Lines)
+	}
+}
+
+// The pattern sees the masked line, never the raw one: otherwise matching
+// or not matching would reveal a masked value one guess at a time.
+func TestTailLogsPatternCannotProbeMaskedValues(t *testing.T) {
+	c := &fakes.Containers{LogLines: map[string][]string{"worker": {
+		`{"level":"INFO","msg":"fake message sent","to":"+14155550100","code":"694520"}`,
+	}}}
+	tl := newTools(nil, c)
+	for _, guess := range []string{"694520", `"code":"6`, "4155550100", `^.*"code":"[0-9]{6}"`} {
+		out, err := tl.TailLogs(context.Background(), TailLogsIn{Service: "worker", Pattern: guess})
+		if err != nil || out.Returned != 0 || out.Scanned != 1 {
+			t.Errorf("pattern %q: %d lines returned (err %v), a masked value can be guessed", guess, out.Returned, err)
+		}
+	}
+	out, err := tl.TailLogs(context.Background(), TailLogsIn{Service: "worker", Pattern: "message sent"})
+	if err != nil || out.Returned != 1 || strings.Contains(out.Lines[0], "694520") || strings.Contains(out.Lines[0], "4155550100") ||
+		out.Redactions["secret_value"] != 1 {
+		t.Errorf("out = %+v, err = %v", out, err)
+	}
+}
+
+// A pattern written to make a backtracking matcher hang costs nothing here.
+func TestTailLogsHostilePatternStaysFast(t *testing.T) {
+	// One such line is enough to hang a backtracking matcher for years.
+	lines := make([]string, 200)
+	for i := range lines {
+		lines[i] = strings.Repeat("a", 1900) + "!"
+	}
+	tl := newTools(nil, &fakes.Containers{LogLines: map[string][]string{"worker": lines}})
+	start := time.Now()
+	out, err := tl.TailLogs(context.Background(), TailLogsIn{Service: "worker", Pattern: `^(a+)+$`})
+	if err != nil || out.Returned != 0 || out.Scanned != 200 {
+		t.Errorf("out = %+v, err = %v", out, err)
+	}
+	if elapsed := time.Since(start); elapsed > 5*time.Second {
+		t.Errorf("matching took %s", elapsed)
+	}
+}
+
+func TestTailLogsStopsScanningWhenTheCallIsCancelled(t *testing.T) {
+	tl := newTools(nil, &fakes.Containers{LogLines: map[string][]string{"worker": {"a", "b"}}})
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := tl.TailLogs(ctx, TailLogsIn{Service: "worker", Pattern: "a"}); !errors.Is(err, context.Canceled) {
+		t.Errorf("err = %v, want the cancellation", err)
 	}
 }
 

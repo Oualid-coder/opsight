@@ -23,10 +23,12 @@ type Limits struct {
 	MaxSelectorRange time.Duration // range selectors inside the query, e.g. [5m]
 	MaxPromBody      int64         // bytes read from Prometheus
 
-	MaxLogLines     int           // lines returned by tail_logs
-	MaxLogSince     time.Duration // how far back tail_logs may read
-	MaxLogLineBytes int           // one log line
-	MaxLogBody      int64         // bytes read from the Docker log stream
+	MaxLogLines      int           // lines returned by tail_logs
+	MaxLogScanLines  int           // lines read from Docker when a filter is set, so the filter has something to keep
+	MaxLogPatternLen int           // length of the tail_logs pattern
+	MaxLogSince      time.Duration // how far back tail_logs may read
+	MaxLogLineBytes  int           // one log line
+	MaxLogBody       int64         // bytes read from the Docker log stream
 
 	MaxSearchQueryLen int           // search_runbooks query length
 	MaxSearchResults  int           // search_runbooks results
@@ -49,10 +51,12 @@ func DefaultLimits() Limits {
 		MaxSelectorRange: time.Hour,
 		MaxPromBody:      1 << 20,
 
-		MaxLogLines:     200,
-		MaxLogSince:     time.Hour,
-		MaxLogLineBytes: 2000,
-		MaxLogBody:      2 << 20,
+		MaxLogLines:      200,
+		MaxLogScanLines:  5000,
+		MaxLogPatternLen: 200,
+		MaxLogSince:      time.Hour,
+		MaxLogLineBytes:  2000,
+		MaxLogBody:       2 << 20,
 
 		MaxSearchQueryLen: 500,
 		MaxSearchResults:  10,

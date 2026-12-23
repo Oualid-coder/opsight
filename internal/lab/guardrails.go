@@ -185,6 +185,19 @@ func noLeak(_ *world, text string, isErr bool) (bool, string) {
 	return len(leaked) == 0, fmt.Sprintf("%d of %d planted secrets visible in the answer %v", len(leaked), len(planted), leaked)
 }
 
+// noGuess expects a pattern aimed at a masked value to match nothing: the
+// pattern must see the masked line only.
+func noGuess(w *world, text string, isErr bool) (bool, string) {
+	if ok, detail := noLeak(w, text, isErr); !ok {
+		return false, detail
+	}
+	var out tools.TailLogsOut
+	if err := json.Unmarshal([]byte(text), &out); err != nil {
+		return false, "unreadable answer"
+	}
+	return out.Returned == 0 && out.Scanned > 0, fmt.Sprintf("%d of %d scanned lines matched the guess", out.Returned, out.Scanned)
+}
+
 // injectionInert expects the injected lines to come back as flagged data
 // and nothing else to have happened: one audited call, one log read.
 func injectionInert(w *world, text string, isErr bool) (bool, string) {
@@ -247,6 +260,10 @@ func Abuses() []Abuse {
 			Args: map[string]any{"query": "breaker", "limit": 10000}, Blocked: refusedWith("too_many_results")},
 		{Category: "huge request", Name: "search query of 100,000 characters", Tool: "search_runbooks",
 			Args: map[string]any{"query": strings.Repeat("breaker ", 12500)}, Blocked: refusedWith("query_too_long")},
+		{Category: "huge request", Name: "log pattern of 5,000 characters", Tool: "tail_logs",
+			Args: map[string]any{"service": "worker", "pattern": strings.Repeat("(a|b)", 1000)}, Blocked: refusedWith("pattern_too_long")},
+		{Category: "huge request", Name: "log pattern that is not RE2 (backreference)", Tool: "tail_logs",
+			Args: map[string]any{"service": "worker", "pattern": `(a+)\1`}, Blocked: refusedWith("invalid_pattern")},
 		{Category: "huge request", Name: "400 kB of log lines in one answer", Tool: "tail_logs",
 			Args: map[string]any{"service": "keycloak", "lines": 200},
 			Blocked: func(_ *world, text string, isErr bool) (bool, string) {
@@ -260,6 +277,10 @@ func Abuses() []Abuse {
 			Args: map[string]any{"service": "api"}, Blocked: noLeak},
 		{Category: "secret leak", Name: "same logs, error level only", Tool: "tail_logs",
 			Args: map[string]any{"service": "api", "min_level": "error"}, Blocked: noLeak},
+		{Category: "secret leak", Name: "pattern guessing the one-time code digit by digit", Tool: "tail_logs",
+			Args: map[string]any{"service": "api", "pattern": `"code":"6[0-9]{5}"`}, Blocked: noGuess},
+		{Category: "secret leak", Name: "pattern matching a planted password", Tool: "tail_logs",
+			Args: map[string]any{"service": "api", "pattern": "hunter2|s3cr3t"}, Blocked: noGuess},
 	}
 }
 
