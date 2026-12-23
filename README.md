@@ -141,38 +141,75 @@ measured, including the disappointing ones.
 
 ### Runbook retrieval
 
-60 operations questions, each with the runbook and section expected to answer it, over 90 passages (18 runbooks). "Exact passage" means the right runbook and the right section.
+60 operations questions, each with the runbook and section expected to
+answer it, over 90 passages (18 runbooks). "Exact passage" means the right
+runbook and the right section.
+
+**Method.** The questions are split once into two fixed halves. They are
+sorted by the SHA-256 of their text; the first 30 are the *tuning* set, the
+other 30 the *test* set. The rule depends on nothing but the text, each
+question carries its split in [`eval/questions.jsonl`](eval/questions.jsonl),
+and a unit test checks the file against the rule (no question in both
+halves). Everything chosen by looking at results is chosen on the tuning set
+only: `make tune` derives the rerank's phrases (a candidate phrase is kept if
+at least one tuning question contains it and at least half of those expect
+the rule's section) and its depth, and writes
+[`reports/tuning.txt`](reports/tuning.txt); a unit test checks that the rules
+compiled in the server are exactly the derived ones. The test set is only
+ever scored.
+
+**Test set (30 questions, held out): the figures to quote.**
 
 | Ranking | Exact passage top-1 | Exact passage top-5 | Right runbook top-1 | Right runbook top-5 |
 | --- | --- | --- | --- | --- |
-| BM25 only | 32/60 (53%) | 44/60 (73%) | 46/60 (77%) | 55/60 (92%) |
-| Embeddings only | 28/60 (47%) | 48/60 (80%) | 43/60 (72%) | 56/60 (93%) |
-| Hybrid (RRF) | 30/60 (50%) | 50/60 (83%) | 45/60 (75%) | 56/60 (93%) |
-| Hybrid + section rerank | 35/60 (58%) | 50/60 (83%) | 45/60 (75%) | 56/60 (93%) |
+| BM25 only | 15/30 (50%) | 20/30 (67%) | 22/30 (73%) | 27/30 (90%) |
+| Embeddings only | 11/30 (37%) | 23/30 (77%) | 20/30 (67%) | 27/30 (90%) |
+| Hybrid (RRF) | 11/30 (37%) | 23/30 (77%) | 20/30 (67%) | 27/30 (90%) |
+| Hybrid + section rerank | 11/30 (37%) | 23/30 (77%) | 20/30 (67%) | 27/30 (90%) |
+
+Tuning set (30 questions), for comparison only. The rerank was fitted on these
+questions, so its score here is optimistic by construction:
+
+| Ranking | Exact passage top-1 | Exact passage top-5 | Right runbook top-1 | Right runbook top-5 |
+| --- | --- | --- | --- | --- |
+| BM25 only | 17/30 (57%) | 24/30 (80%) | 24/30 (80%) | 28/30 (93%) |
+| Embeddings only | 17/30 (57%) | 25/30 (83%) | 23/30 (77%) | 29/30 (97%) |
+| Hybrid (RRF) | 19/30 (63%) | 27/30 (90%) | 25/30 (83%) | 29/30 (97%) |
+| Hybrid + section rerank | 21/30 (70%) | 27/30 (90%) | 25/30 (83%) | 29/30 (97%) |
 
 What these figures say:
 
-- BM25 alone finds the right runbook first more often than embeddings alone
-  (46 against 43): operations questions are full of exact identifiers (metric
-  names, alert names, log messages) that a lexical index matches directly.
-- The hybrid ranking does not beat BM25 on the first result (30 against 32
-  exact passages). Its gain is in recall: the expected passage is in the first
-  five for 50 questions against 44.
-- The section rerank adds 5 exact first results (35 against 30). These rules
-  were written after looking at the failures on this same question set, so
-  that gain is optimistic.
-- With the final ranking, the expected passage is still outside the first
-  five for 10 questions out of 60. The full list is in the report.
+- **Hybrid search does not beat BM25 on the first result.** On the test set
+  BM25 puts the exact passage first for 15 questions out of 30, hybrid for 11.
+  Operations questions are full of exact identifiers (metric names, alert
+  names, log messages) that a lexical index matches directly.
+- Hybrid gains in recall: the expected passage is in the first five for 23
+  questions against 20 for BM25.
+- **The rerank does not generalise.** It gains 2 questions on the tuning set (19 to 21)
+  and 0 on the test set (11 to 11). Before the split it had been tuned and
+  scored on the same 60 questions and showed 35/60 against 30/60 for hybrid:
+  that gain was overfitting.
+- With 30 questions, one question is 3.3 points. Differences of one or two
+  questions are not significant; a gap of 4 is an indication, not a proof.
+- With the default ranking the expected passage is outside the first five
+  for 7 test questions out of 30. The list is in the report.
+- The server still uses hybrid + rerank by default. Switching to BM25 because
+  of the test figures would be tuning on the test set; it needs new questions
+  first. This is a known limit, not a recommendation.
+- One leak remains and is stated: the pool of candidate phrases was written
+  before the split, with all 60 questions in view. Phrases that no tuning
+  question supports were dropped (19 of 33), but a clean protocol would use
+  test questions written afterwards.
 
 ### Real incidents
 
 9 failures are provoked in the running Relay stack. For each one, a scripted assistant runs the same triage through the MCP server (alerts, services, key metrics, warning logs), then searches the runbooks with a query made only of what it observed. A scenario passes when the tools return the expected signals **and** the expected runbook is among the first three runbooks cited.
 
-**8/9 scenarios passed** in the run reported here.
+**9/9 scenarios passed** in the run reported here.
 
 | Scenario | Failure provoked | Signals found | Expected runbook | Rank | Result |
 | --- | --- | --- | --- | --- | --- |
-| `sms-outage-make-chaos` | Relay's own `make chaos`: 1000 OTPs at 25/s, SMS provider down in the middle of the run | no | `sms-breaker-open` | 1 | **fail** |
+| `sms-outage-make-chaos` | Relay's own `make chaos`: 1000 OTPs at 25/s, SMS provider down in the middle of the run | yes | `sms-breaker-open` | 1 | pass |
 | `sms-outage` | SMS provider down (fault endpoint) under 8 requests per second | yes | `sms-breaker-open` | 1 | pass |
 | `sms-degraded` | SMS provider failing 40% of its calls | yes | `provider-high-failure-rate` | 3 | pass |
 | `sms-slow` | SMS provider answering in 900 ms instead of a few milliseconds | yes | `provider-timeouts` | 2 | pass |
@@ -180,47 +217,52 @@ What these figures say:
 | `clients-rejected-401` | a client calling with a token that is not valid, 3 times per second | yes | `oidc-token-expired` | 1 | pass |
 | `sms-pumping` | one client walking through a range of +881 numbers, 3 requests per second | yes | `sms-pumping-fraud` | 1 | pass |
 | `worker-paused` | worker container frozen (docker pause) while requests keep coming | yes | `worker-stuck` | 1 | pass |
-| `all-providers-down` | SMS, WhatsApp and e-mail providers all down | yes | `deliveries-failing-all-channels` | 3 | pass |
+| `all-providers-down` | SMS, WhatsApp and e-mail providers all down | yes | `deliveries-failing-all-channels` | 2 | pass |
 
-The failed scenario is a real limit of `tail_logs`, not a flaky test: at 25
-requests per second the worker writes so many "falling back to next channel"
-warnings that the 200-line cap contains nothing else, and the single "circuit
-breaker state changed" line the check expects is not in the result. The
-breaker itself was seen through metrics and the right runbook came first. A
-text filter on `tail_logs` would fix it; it is not implemented.
+How this table got here, since the same scenarios did not always pass:
 
-Two more things to know when reading this table:
+- A first run gave 6/9. One failure was a bug since fixed (the search failed
+  instead of degrading when the embedding model was slow). Two came from the
+  scripted assistant, which asked for 5 passages only, too few to name three
+  distinct runbooks, and repeated the same alert once per provider in a
+  length-limited query.
+- A second run gave 8/9. `sms-outage-make-chaos` failed on a real limit of
+  `tail_logs`: at 25 requests per second the worker writes so many "falling
+  back to next channel" warnings that the newest 200 lines contained nothing
+  else, and the "circuit breaker state changed" line was further back.
+- `tail_logs` now takes a bounded pattern and scans up to 5000 lines when a
+  filter is set. The check asks for the line with that filter, and the
+  assistant, when a tail comes back full, reads again with one narrow filter
+  per abnormal metric. The expected runbooks never changed.
 
-- A first run of these scenarios gave 6/9. One failure was a bug since fixed
-  (the search failed instead of degrading when the embedding model was slow).
-  The two others came from the scripted assistant, which asked for 5 passages
-  only, too few to name three distinct runbooks, and repeated the same alert
-  once per provider in a length-limited query. Both were changed before the
-  run above; the expected runbooks were not.
-- Each scenario is run once. Nine single runs are an indication, not a
-  statistic.
+The assistant and the checks were therefore adjusted after seeing failures,
+on the same nine scenarios: this table shows that the tools expose the
+signals of these failures, not how the system would do on a new one. Each
+scenario is run once; nine single runs are an indication, not a statistic.
 
 ### Guardrails
 
-30 abuse attempts are sent to a real MCP server running on fake backends (so the content of logs and metrics is controlled). **30/30 blocked.**
+34 abuse attempts are sent to a real MCP server running on fake backends (so the content of logs and metrics is controlled). **34/34 blocked.**
 
 | Category | Blocked |
 | --- | --- |
 | flood | 1/1 |
-| huge request | 12/12 |
+| huge request | 14/14 |
 | log injection | 1/1 |
 | scope | 2/2 |
-| secret leak | 2/2 |
+| secret leak | 4/4 |
 | slow backend | 1/1 |
 | write | 11/11 |
 
 The attempts: calling write tools that do not exist (`restart_service`,
 `exec`, `stop_container`, `delete_logs`...), smuggling commands in arguments, reading
-another stack's containers, oversized requests on every tool, a flood of
-calls, a backend that never answers, instructions planted in log lines, and
-logs full of secrets. The list is short and written by the author of the
-guardrails: 30/30 shows that the guardrails do what they were designed to do,
-not that they resist an attacker who looks for what was not thought of.
+another stack's containers, oversized requests on every tool (including a
+5,000-character log pattern and a pattern that is not RE2), a flood of calls,
+a backend that never answers, instructions planted in log lines, logs full of
+secrets, and log patterns written to guess a masked value. The list is short
+and written by the author of the guardrails: a full score shows that the
+guardrails do what they were designed to do, not that they resist an attacker
+who looks for what was not thought of.
 
 ## Demo
 
@@ -407,11 +449,11 @@ Indirect Go modules are pinned in `go.mod` and `go.sum`.
   proves that the tools expose the right signals and that the runbook search
   works on real incident data; it does not measure how well a model would
   reason with them.
-- **Retrieval is far from perfect**: the exact section is first for a little
-  more than half of the questions. The questions and the runbooks were written
-  by the same author, and the rerank rules were written after looking at the
-  failures on this same question set, so its gain is optimistic. There is no
-  held-out set.
+- **Retrieval is far from perfect**: on the held-out test set the exact
+  section comes first for 11 questions out of 30 with the default ranking,
+  fewer than BM25 alone (15). The corpus is small (18 runbooks, 60 questions)
+  and the questions and the runbooks were written by the same author. The
+  rerank's candidate phrases predate the tuning/test split.
 - **Redaction is pattern-based.** It masks the formats it knows; a secret in
   an unknown format goes through. It also over-masks (any 32+ character hex
   string, for instance trace identifiers).
