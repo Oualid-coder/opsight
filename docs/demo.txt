@@ -24,7 +24,7 @@ The MCP server (bin/opsight) runs as a child process over stdio, as it would und
    > query_metrics {"query":"max by (provider) (relay_breaker_state)"}
        ABNORMAL provider=fake-sms = 1
    > query_metrics {"query":"sum by (from, to) (rate(relay_channel_fallbacks_total[30s]))"}
-       ABNORMAL from=sms to=whatsapp = 5.42
+       ABNORMAL from=sms to=whatsapp = 5.93
    > query_metrics {"query":"sum by (provider) (rate(relay_send_attempts_total{outcome=\"transient_error\"}[30s])) ...
        ABNORMAL provider=fake-sms = 1
    > query_metrics {"query":"increase(relay_delivery_failures_total[30s])"}
@@ -42,26 +42,25 @@ The MCP server (bin/opsight) runs as a child process over stdio, as it would und
    > tail_logs {"service":"api","lines":200,"since":"22s","min_level":"warn"}
        0 warning lines
    > search_runbooks {"query":"ProviderCircuitBreakerOpen provider=fake-sms: Circuit breaker open for fake-sms. Provi...
-       hybrid+rerank search: runbooks/sms-breaker-open.md#metrics-and-queries, runbooks/sms-breaker-open.md#verification, runbooks/sms-breaker-open.md#sympto...
+       hybrid+rerank search: runbooks/sms-breaker-open.md#verification, runbooks/sms-breaker-open.md#symptoms, runbooks/sms-breaker-open.md#metrics-and-queri...
 
 5. Signals found
    - alert ProviderCircuitBreakerOpen provider=fake-sms: Circuit breaker open for fake-sms
    - alert ProviderHighFailureRate provider=fake-sms: More than 20% of calls to fake-sms are failing
    - metric relay_breaker_state provider=fake-sms = 1
-   - metric relay_channel_fallbacks_total from=sms to=whatsapp = 5.42
+   - metric relay_channel_fallbacks_total from=sms to=whatsapp = 5.93
    - metric relay_send_attempts_total transient_error ratio provider=fake-sms = 1
    - worker log: falling back to next channel from=sms to=whatsapp
    - worker log: circuit breaker state changed provider=fake-sms from=half-open to=open
    - worker log: circuit breaker state changed provider=fake-sms from=open to=half-open
 
 6. Runbook cited (hybrid+rerank search)
-   SMS circuit breaker open > Metrics and queries
-   source: runbooks/sms-breaker-open.md#metrics-and-queries
-   | - Breaker state per provider (0 closed, 1 open, 2 half-open): `max by (provider) (relay_breaker_state)`
-   | - How often it opened recently: `increase(relay_breaker_transitions_total{provider="fake-sms",to="open"}[15m])`
-   | - Calls short-circuited while open: `rate(relay_breaker_rejections_total{provider="fake-sms"}[1m])`
-   | - Where the traffic went: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`
-   | - Logs: `tail_logs` on `worker` with `min_level=warn`.
+   SMS circuit breaker open > Verification
+   source: runbooks/sms-breaker-open.md#verification
+   | - `max by (provider) (relay_breaker_state)` is back to 0 for `fake-sms`.
+   | - The worker logs show `circuit breaker state changed` with `to=closed`.
+   | - `rate(relay_otp_delivered_total{channel="sms"}[1m])` is above zero again and `rate(relay_channel_fallbacks_total{from="sms"}[1m])` falls b...
+   | - The `ProviderCircuitBreakerOpen` alert resolves.
    SMS circuit breaker open > Actions
    source: runbooks/sms-breaker-open.md#actions
    | 1. Confirm the outage on the provider side (status page, provider support) before touching anything: the breaker is doing its job and traffi...

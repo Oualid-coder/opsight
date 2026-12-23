@@ -80,6 +80,16 @@ record: relay-up embed-up build ## Run the demo and record it to docs/demo.cast 
 	@mkdir -p var docs
 	$(LAB_ENV) $(BIN)/opsight-lab demo -cast docs/demo.cast | tee docs/demo.txt
 
+# agg is not installed by this Makefile: download the pinned release
+# (see README, "Pinned versions") and pass its path.
+AGG ?= agg
+AGG_VERSION := 1.9.0
+
+.PHONY: gif
+gif: ## Render docs/demo.cast to docs/demo.gif (needs agg 1.9.0: make gif AGG=/path/to/agg)
+	@$(AGG) --version | grep -qx "agg $(AGG_VERSION)" || { echo "agg $(AGG_VERSION) expected, set AGG=/path/to/agg"; exit 1; }
+	$(AGG) --font-size 12 --idle-time-limit 2 --theme github-dark --last-frame-duration 8 docs/demo.cast docs/demo.gif
+
 .PHONY: clean
 clean: ## Remove build outputs
 	rm -rf $(BIN)/opsight $(BIN)/opsight-lab

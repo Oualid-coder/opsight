@@ -226,9 +226,13 @@ not that they resist an attacker who looks for what was not thought of.
 
 `make demo` starts Relay and the embedding model, breaks the SMS provider
 under load, then lets a scripted assistant (plain Go, no language model)
-investigate through the MCP server over stdio. Transcript of a real run
-(`make record` writes it, together with an asciicast playable with
-`asciinema play docs/demo.cast`):
+investigate through the MCP server over stdio.
+
+![The demo: the SMS provider is broken under load, the assistant investigates through the five read-only tools, cites the runbook, is refused two write attempts and an oversized query](docs/demo.gif)
+
+The GIF is a real run. `make record` writes the asciicast
+(`docs/demo.cast`) and the transcript below; `make gif` renders the asciicast
+with [agg](https://github.com/asciinema/agg) 1.9.0.
 
 ```text
 opsight demo: a read-only assistant investigating a real failure
@@ -257,7 +261,7 @@ The MCP server (bin/opsight) runs as a child process over stdio, as it would und
    > query_metrics {"query":"max by (provider) (relay_breaker_state)"}
        ABNORMAL provider=fake-sms = 1
    > query_metrics {"query":"sum by (from, to) (rate(relay_channel_fallbacks_total[30s]))"}
-       ABNORMAL from=sms to=whatsapp = 5.42
+       ABNORMAL from=sms to=whatsapp = 5.93
    > query_metrics {"query":"sum by (provider) (rate(relay_send_attempts_total{outcome=\"transient_error\"}[30s])) ...
        ABNORMAL provider=fake-sms = 1
    > query_metrics {"query":"increase(relay_delivery_failures_total[30s])"}
@@ -275,26 +279,25 @@ The MCP server (bin/opsight) runs as a child process over stdio, as it would und
    > tail_logs {"service":"api","lines":200,"since":"22s","min_level":"warn"}
        0 warning lines
    > search_runbooks {"query":"ProviderCircuitBreakerOpen provider=fake-sms: Circuit breaker open for fake-sms. Provi...
-       hybrid+rerank search: runbooks/sms-breaker-open.md#metrics-and-queries, runbooks/sms-breaker-open.md#verification, runbooks/sms-breaker-open.md#sympto...
+       hybrid+rerank search: runbooks/sms-breaker-open.md#verification, runbooks/sms-breaker-open.md#symptoms, runbooks/sms-breaker-open.md#metrics-and-queri...
 
 5. Signals found
    - alert ProviderCircuitBreakerOpen provider=fake-sms: Circuit breaker open for fake-sms
    - alert ProviderHighFailureRate provider=fake-sms: More than 20% of calls to fake-sms are failing
    - metric relay_breaker_state provider=fake-sms = 1
-   - metric relay_channel_fallbacks_total from=sms to=whatsapp = 5.42
+   - metric relay_channel_fallbacks_total from=sms to=whatsapp = 5.93
    - metric relay_send_attempts_total transient_error ratio provider=fake-sms = 1
    - worker log: falling back to next channel from=sms to=whatsapp
    - worker log: circuit breaker state changed provider=fake-sms from=half-open to=open
    - worker log: circuit breaker state changed provider=fake-sms from=open to=half-open
 
 6. Runbook cited (hybrid+rerank search)
-   SMS circuit breaker open > Metrics and queries
-   source: runbooks/sms-breaker-open.md#metrics-and-queries
-   | - Breaker state per provider (0 closed, 1 open, 2 half-open): `max by (provider) (relay_breaker_state)`
-   | - How often it opened recently: `increase(relay_breaker_transitions_total{provider="fake-sms",to="open"}[15m])`
-   | - Calls short-circuited while open: `rate(relay_breaker_rejections_total{provider="fake-sms"}[1m])`
-   | - Where the traffic went: `sum by (from, to) (rate(relay_channel_fallbacks_total[1m]))`
-   | - Logs: `tail_logs` on `worker` with `min_level=warn`.
+   SMS circuit breaker open > Verification
+   source: runbooks/sms-breaker-open.md#verification
+   | - `max by (provider) (relay_breaker_state)` is back to 0 for `fake-sms`.
+   | - The worker logs show `circuit breaker state changed` with `to=closed`.
+   | - `rate(relay_otp_delivered_total{channel="sms"}[1m])` is above zero again and `rate(relay_channel_fallbacks_total{from="sms"}[1m])` falls b...
+   | - The `ProviderCircuitBreakerOpen` alert resolves.
    SMS circuit breaker open > Actions
    source: runbooks/sms-breaker-open.md#actions
    | 1. Confirm the outage on the provider side (status page, provider support) before touching anything: the breaker is doing its job and traffi...
@@ -394,6 +397,7 @@ invisible characters).
 | [nomic-embed-text](https://ollama.com/library/nomic-embed-text) (weights checked by SHA-256) | v1.5 | Apache-2.0 | embeddings |
 | golangci-lint | v2.15.0 | GPL-3.0 (tool, not linked) | lint |
 | govulncheck | v1.10.0 | BSD-3-Clause | vulnerability check |
+| [asciinema/agg](https://github.com/asciinema/agg) (release binary, SHA-256 checked, run without network) | v1.9.0 | GPL-3.0-or-later (tool, not linked, not shipped) | renders the demo GIF |
 
 Indirect Go modules are pinned in `go.mod` and `go.sum`.
 
